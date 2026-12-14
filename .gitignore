@@ -1,0 +1,15 @@
+# Backend
+backend/target/
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env.local
+frontend/.env.production.local
+frontend/site.zip
+# Varios
+.env
+.aws/
+*.log
+.DS_Store
+.idea/
+.vscode/

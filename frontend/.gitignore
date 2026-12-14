@@ -1,0 +1,7 @@
+node_modules
+dist
+.env.local
+.env
+*.zip
+frontend/.env.production.local
+frontend/site.zip

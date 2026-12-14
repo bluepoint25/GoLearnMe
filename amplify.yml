@@ -1,0 +1,21 @@
+# Build de AWS Amplify Hosting cuando el repositorio se conecta desde la consola.
+# Define VITE_API_URL, VITE_USER_POOL_ID y VITE_USER_POOL_CLIENT_ID en
+# Amplify > App settings > Environment variables.
+version: 1
+applications:
+  - appRoot: frontend
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - npm ci
+        build:
+          commands:
+            - npm run build
+      artifacts:
+        baseDirectory: dist
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*
