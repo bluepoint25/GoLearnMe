@@ -36,7 +36,7 @@ export default function VolunteerProfile() {
 
   return (
     <div className="container page narrow">
-      <Link to="/buscar" className="btn btn--link">← Volver a la búsqueda</Link>
+      <Link to="/buscar" className="btn btn--link">Volver a la búsqueda</Link>
       <article className="card profile-card">
         <div className="profile-card__banner" />
         <div className="profile-card__head">
@@ -46,17 +46,17 @@ export default function VolunteerProfile() {
             <p className="lead">{v.profession}</p>
             <div className="row wrap">
               <span className="chip chip--area">{areaIcon(v.area)} {v.area}</span>
-              {v.modality && <span className="chip chip--soft">🖥️ {v.modality}</span>}
+              {v.modality && <span className="chip chip--soft">{v.modality === 'Ambas' ? 'Online o presencial' : v.modality}</span>}
               <span className="badge-free">Clases gratis</span>
             </div>
           </div>
         </div>
 
         <dl className="facts">
-          {v.workplace && <div><dt>Dónde trabaja</dt><dd>🏢 {v.workplace}</dd></div>}
-          <div><dt>Región</dt><dd>📍 {v.region}{v.comuna ? `, ${v.comuna}` : ''}</dd></div>
-          {v.availability && <div><dt>Disponibilidad</dt><dd>🗓️ {v.availability}</dd></div>}
-          {v.topics && <div><dt>Temas</dt><dd>📌 {v.topics}</dd></div>}
+          {v.workplace && <div><dt>Dónde trabaja</dt><dd>{v.workplace}</dd></div>}
+          <div><dt>Región</dt><dd>{v.region}{v.comuna ? `, ${v.comuna}` : ''}</dd></div>
+          {v.availability && <div><dt>Disponibilidad</dt><dd>{v.availability}</dd></div>}
+          {v.topics && <div><dt>Temas</dt><dd>{v.topics}</dd></div>}
         </dl>
 
         {v.bio && (

@@ -72,8 +72,8 @@ export default function Profile() {
           </span>
           <div className="row wrap mt">
             {isVolunteer
-              ? <Link to={`/voluntarios/${user.userId}`} className="btn btn--link">Ver mi perfil público →</Link>
-              : <Link to="/voluntariado" className="btn btn--link">¿Quieres enseñar? Hazte voluntario →</Link>}
+              ? <Link to={`/voluntarios/${user.userId}`} className="btn btn--link">Ver mi perfil público</Link>
+              : <Link to="/voluntariado" className="btn btn--link">¿Quieres enseñar? Hazte voluntario</Link>}
           </div>
         </div>
       </div>

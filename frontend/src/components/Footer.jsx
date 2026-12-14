@@ -24,11 +24,11 @@ export default function Footer() {
           <Link to="/configuracion">Configuración</Link>
         </div>
         <div>
-          <h4>Hecho con</h4>
-          <p className="muted small">React + Vite · Java 21 · AWS Lambda · API Gateway · DynamoDB · Cognito · S3 · Amplify</p>
+          <h4>Tecnología</h4>
+          <p className="muted small">React y Vite, Java 21 en AWS Lambda, API Gateway, DynamoDB, Cognito, S3 y Amplify.</p>
         </div>
       </div>
-      <p className="footer__copy">© {new Date().getFullYear()} GoLearnMe · Proyecto altruista sin fines de lucro 💙</p>
+      <p className="footer__copy">© {new Date().getFullYear()} GoLearnMe, proyecto sin fines de lucro.</p>
     </footer>
   );
 }

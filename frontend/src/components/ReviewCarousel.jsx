@@ -35,7 +35,7 @@ export default function ReviewCarousel({ reviews, compact = false, interval = 50
               <div>
                 <strong>{r.name}</strong>
                 <span className="muted">
-                  {r.role === 'VOLUNTARIO' ? 'Voluntario/a' : 'Recibió ayuda'}{r.region ? ` · ${r.region}` : ''}
+                  {r.role === 'VOLUNTARIO' ? 'Voluntario/a' : 'Recibió ayuda'}{r.region ? `, ${r.region}` : ''}
                 </span>
               </div>
             </figcaption>

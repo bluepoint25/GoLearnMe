@@ -1,19 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../lib/api';
-import { AREAS, REGIONS } from '../lib/catalog';
+import { AREAS } from '../lib/catalog';
 import { useAuth } from '../context/AuthContext';
-import StatsCounter from '../components/StatsCounter';
+import ChileStrip from '../components/ChileStrip';
 import ReviewCarousel from '../components/ReviewCarousel';
 import VolunteerCard from '../components/VolunteerCard';
 import ReviewForm from './ReviewForm';
 
+const fmt = (n) => (n ?? 0).toLocaleString('es-CL');
+
 export default function Home() {
   const [stats, setStats] = useState(null);
   const [reviews, setReviews] = useState([]);
-  const [featured, setFeatured] = useState([]);
+  const [volunteers, setVolunteers] = useState(null);
   const [area, setArea] = useState('');
-  const [region, setRegion] = useState('');
   const { user } = useAuth();
   const navigate = useNavigate();
   const { hash } = useLocation();
@@ -21,99 +22,82 @@ export default function Home() {
   useEffect(() => {
     api.stats().then(setStats).catch(() => {});
     api.reviews().then(setReviews).catch(() => {});
-    api.volunteers().then((v) => setFeatured(v.slice(0, 6))).catch(() => {});
+    api.volunteers().then(setVolunteers).catch(() => setVolunteers([]));
   }, []);
 
   useEffect(() => {
     if (hash) setTimeout(() => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' }), 150);
   }, [hash]);
 
+  const perArea = useMemo(() => {
+    const m = {};
+    (volunteers || []).forEach((v) => { m[v.area] = (m[v.area] || 0) + 1; });
+    return m;
+  }, [volunteers]);
+
   const search = (e) => {
     e.preventDefault();
-    const p = new URLSearchParams();
-    if (area) p.set('area', area);
-    if (region) p.set('region', region);
-    navigate(`/buscar?${p}`);
+    navigate(area ? `/buscar?area=${encodeURIComponent(area)}` : '/buscar');
   };
+
+  const volunteerHref = user ? '/voluntariado' : '/registro?rol=voluntario';
 
   return (
     <>
       <section className="hero">
         <div className="container hero__grid">
           <div className="hero__text">
-            <span className="eyebrow">💙 100% gratis · 100% voluntario</span>
-            <h1>Encuentra a alguien que te <span className="highlight">enseñe</span>, gratis.</h1>
+            <h1>Encuentra a alguien que te enseñe, gratis.</h1>
             <p className="lead">
-              Profesores, profesionales y especialistas de todo Chile regalan su tiempo para ayudarte a aprender:
-              matemáticas, idiomas, música, informática, derecho, medicina y mucho más.
+              Profesores y profesionales de todo Chile regalan su tiempo para ayudarte a estudiar.
+              Eliges el tema, conversas con la persona y coordinan la clase. Nadie cobra.
             </p>
             <form className="search-box" onSubmit={search} role="search">
-              <label>
-                <span>¿Qué quieres aprender?</span>
-                <select value={area} onChange={(e) => setArea(e.target.value)}>
-                  <option value="">Todas las áreas</option>
-                  {AREAS.map((a) => <option key={a.name} value={a.name}>{a.icon} {a.name}</option>)}
-                </select>
-              </label>
-              <label>
-                <span>¿Dónde?</span>
-                <select value={region} onChange={(e) => setRegion(e.target.value)}>
-                  <option value="">Todo Chile</option>
-                  {REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
-                </select>
-              </label>
-              <button className="btn btn--accent btn--lg" type="submit">Buscar ayuda</button>
+              <label htmlFor="hero-area" className="sr-only">Tema que quieres aprender</label>
+              <select id="hero-area" value={area} onChange={(e) => setArea(e.target.value)}>
+                <option value="">¿Qué quieres aprender?</option>
+                {AREAS.map((a) => <option key={a.name} value={a.name}>{a.name}</option>)}
+              </select>
+              <button className="btn btn--accent btn--lg" type="submit">Buscar voluntarios</button>
             </form>
-            <p className="hero__alt">
-              ¿Sabes algo que puedes enseñar?{' '}
-              <Link to={user ? '/voluntariado' : '/registro?rol=voluntario'}>Hazte voluntario →</Link>
-            </p>
+            {stats && (
+              <p className="hero__pulse">
+                Hasta hoy hay <b>{fmt(stats.volunteers)} voluntarios activos</b>, {fmt(Math.max(stats.users, stats.volunteers))} personas
+                registradas y {fmt(stats.connections)} conversaciones de ayuda iniciadas, en {fmt(stats.visits)} visitas
+                a la plataforma.
+              </p>
+            )}
           </div>
-          <div className="hero__art" aria-hidden="true">
-            <div className="bubble bubble--1">🎸 Música</div>
-            <div className="bubble bubble--2">➗ Matemáticas</div>
-            <div className="bubble bubble--3">🗣️ Inglés</div>
-            <div className="bubble bubble--4">💻 Programación</div>
-            <div className="hero__circle">
-              <span>🎓</span>
-              <strong>Aprender no debería costar dinero</strong>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section section--tight">
-        <div className="container">
-          <StatsCounter stats={stats} />
+          <ChileStrip volunteers={volunteers} />
         </div>
       </section>
 
       <section className="section">
         <div className="container">
-          <div className="section__head">
-            <h2>Explora por área</h2>
-            <Link to="/buscar" className="btn btn--link">Ver todas →</Link>
-          </div>
-          <div className="areas-grid">
-            {AREAS.slice(0, 16).map((a) => (
-              <Link key={a.name} to={`/buscar?area=${encodeURIComponent(a.name)}`} className="area-tile">
-                <span className="area-tile__icon">{a.icon}</span>
-                <span>{a.name}</span>
-              </Link>
+          <h2>¿Qué quieres aprender?</h2>
+          <p className="muted section__intro">Cada área muestra cuántos voluntarios la enseñan ahora.</p>
+          <ul className="topics">
+            {AREAS.map((a) => (
+              <li key={a.name}>
+                <Link to={`/buscar?area=${encodeURIComponent(a.name)}`} className={perArea[a.name] ? 'has' : ''}>
+                  {a.name}
+                  {perArea[a.name] > 0 && <sup>{perArea[a.name]}</sup>}
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
-      {featured.length > 0 && (
-        <section className="section section--soft">
+      {volunteers?.length > 0 && (
+        <section className="section section--paper">
           <div className="container">
             <div className="section__head">
-              <h2>Voluntarios que te esperan</h2>
-              <Link to="/buscar" className="btn btn--link">Ver más →</Link>
+              <h2>Voluntarios que se sumaron hace poco</h2>
+              <Link to="/buscar" className="btn btn--ghost">Ver todos</Link>
             </div>
             <div className="cards-grid">
-              {featured.map((v) => <VolunteerCard key={v.userId} v={v} />)}
+              {volunteers.slice(0, 6).map((v) => <VolunteerCard key={v.userId} v={v} />)}
             </div>
           </div>
         </section>
@@ -121,50 +105,47 @@ export default function Home() {
 
       <section className="section" id="como-funciona">
         <div className="container">
-          <h2 className="center">Así de simple funciona</h2>
-          <div className="steps">
-            <div className="step">
-              <span className="step__n">1</span>
+          <h2>Cómo funciona</h2>
+          <ol className="steps">
+            <li>
               <h3>Crea tu cuenta</h3>
-              <p>Regístrate gratis y elige si quieres <b>recibir ayuda</b> o ser <b>voluntario</b>.</p>
-            </div>
-            <div className="step">
-              <span className="step__n">2</span>
-              <h3>Encuentra a tu voluntario</h3>
-              <p>Filtra por área y región de Chile. Revisa su perfil, profesión y dónde trabaja.</p>
-            </div>
-            <div className="step">
-              <span className="step__n">3</span>
-              <h3>Conversa y aprende</h3>
-              <p>Escríbele por el chat directo y coordinen la clase, online o presencial.</p>
-            </div>
-          </div>
+              <p>Es gratis. Al registrarte eliges si quieres aprender o enseñar, y puedes cambiarlo después.</p>
+            </li>
+            <li>
+              <h3>Elige a tu voluntario</h3>
+              <p>Filtra por tema y región. En cada perfil ves su profesión, dónde trabaja y cuándo puede.</p>
+            </li>
+            <li>
+              <h3>Escríbele y coordinen</h3>
+              <p>Usa el chat para presentarte y acordar la clase, online o en persona.</p>
+            </li>
+          </ol>
         </div>
       </section>
 
-      <section className="section section--blue" id="comentarios">
+      <section className="section section--sky" id="comentarios">
         <div className="container narrow">
-          <h2 className="center">Lo que dice nuestra comunidad</h2>
+          <h2>Lo que cuenta la comunidad</h2>
           <ReviewCarousel reviews={reviews} />
           {user ? (
             <ReviewForm onCreated={(r) => setReviews((rs) => [r, ...rs])} />
           ) : (
-            <p className="center">
-              <Link to="/ingresar" className="btn btn--ghost-light">Inicia sesión para dejar tu comentario</Link>
+            <p className="reviews__login">
+              <Link to="/ingresar" state={{ from: '/#comentarios' }}>Inicia sesión</Link> para dejar tu comentario.
             </p>
           )}
         </div>
       </section>
 
-      <section className="section cta">
-        <div className="container cta__box">
+      <section className="section">
+        <div className="container cta">
           <div>
-            <h2>Lo que sabes puede cambiar la vida de alguien</h2>
-            <p>Dona una hora a la semana enseñando lo que mejor haces. Sin costos, sin intermediarios.</p>
+            <h2>Lo que sabes le sirve a alguien</h2>
+            <p className="muted">
+              Basta una hora a la semana. Tú decides el tema, el horario y si la clase es online o presencial.
+            </p>
           </div>
-          <Link to={user ? '/voluntariado' : '/registro?rol=voluntario'} className="btn btn--accent btn--lg">
-            Quiero ser voluntario
-          </Link>
+          <Link to={volunteerHref} className="btn btn--accent btn--lg">Quiero enseñar</Link>
         </div>
       </section>
     </>

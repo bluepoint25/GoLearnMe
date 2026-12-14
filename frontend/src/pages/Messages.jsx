@@ -53,7 +53,7 @@ export default function Messages() {
                       <strong>{c.otherName}</strong>
                       <small className="muted">{timeLabel(c.updatedAt)}</small>
                     </div>
-                    <p className="muted">{c.lastMessage || 'Conversación nueva · ¡saluda!'}</p>
+                    <p className="muted">{c.lastMessage || 'Conversación nueva. Escribe el primer mensaje.'}</p>
                   </div>
                   {c.unread > 0 && c.conversationId !== conversationId && <span className="dot-count">{c.unread}</span>}
                 </Link>
@@ -132,7 +132,7 @@ function ChatThread({ conversationId, meta, onSent }) {
         <Avatar name={meta?.otherName || '?'} url={meta?.otherAvatar} size={40} />
         <div>
           <strong>{meta?.otherName || 'Conversación'}</strong>
-          {meta?.otherArea && <small className="muted"> · {meta.otherArea}</small>}
+          {meta?.otherArea && <small className="muted chat__area">{meta.otherArea}</small>}
         </div>
         {otherId && <Link className="btn btn--ghost btn--sm push-right" to={`/voluntarios/${otherId}`}>Ver perfil</Link>}
       </header>

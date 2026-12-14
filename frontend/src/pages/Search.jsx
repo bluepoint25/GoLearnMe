@@ -52,7 +52,7 @@ export default function Search() {
       <div className="search-layout">
         <aside className={`filters card ${showFilters ? 'filters--open' : ''}`}>
           <div className="filters__head">
-            <h2>Filtros {active > 0 && <span className="chip chip--highlight">{active}</span>}</h2>
+            <h2>Filtros </h2>
             {active > 0 && <button type="button" className="btn btn--link" onClick={clear}>Limpiar</button>}
           </div>
           <label className="field">
