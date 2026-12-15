@@ -7,7 +7,10 @@ Description: >-
 Parameters:
   LabRoleArn:
     Type: String
-    Description: ARN del rol de ejecución para Lambda (en AWS Academy Learner Lab es LabRole).
+    Default: ''
+    Description: >-
+      Solo para AWS Academy Learner Lab (ARN de LabRole). En una cuenta normal se deja vacío
+      y la plantilla crea su propio rol con permisos mínimos.
   CodeBucket:
     Type: String
     Description: Bucket S3 donde está el .jar del backend.
@@ -19,7 +22,48 @@ Parameters:
     Default: '*'
     Description: Origen permitido por CORS (URL de Amplify en producción).
 
+Conditions:
+  CreateRole: !Equals [!Ref LabRoleArn, '']
+
 Resources:
+  # ---------------------------------------------------------------- IAM (mínimo privilegio)
+  LambdaRole:
+    Type: AWS::IAM::Role
+    Condition: CreateRole
+    Properties:
+      RoleName: !Sub golearnme-lambda-${AWS::Region}
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: golearnme-data
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: Tablas
+                Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:BatchGetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                  - dynamodb:Scan
+                  - dynamodb:ConditionCheckItem
+                Resource:
+                  - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/golearnme-*
+                  - !Sub arn:aws:dynamodb:${AWS::Region}:${AWS::AccountId}:table/golearnme-*/index/*
+              - Sid: Avatares
+                Effect: Allow
+                Action: [s3:PutObject]
+                Resource: !Sub arn:aws:s3:::golearnme-avatars-${AWS::AccountId}/avatars/*
+
   # ---------------------------------------------------------------- DynamoDB
   UsersTable:
     Type: AWS::DynamoDB::Table
@@ -122,7 +166,7 @@ Resources:
       FunctionName: golearnme-presignup
       Runtime: java21
       Handler: cl.golearnme.auth.PreSignUpHandler::handleRequest
-      Role: !Ref LabRoleArn
+      Role: !If [CreateRole, !GetAtt LambdaRole.Arn, !Ref LabRoleArn]
       MemorySize: 512
       Timeout: 10
       Code: { S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey }
@@ -185,7 +229,7 @@ Resources:
       FunctionName: golearnme-api
       Runtime: java21
       Handler: cl.golearnme.api.ApiHandler::handleRequest
-      Role: !Ref LabRoleArn
+      Role: !If [CreateRole, !GetAtt LambdaRole.Arn, !Ref LabRoleArn]
       MemorySize: 1024
       Timeout: 20
       Code: { S3Bucket: !Ref CodeBucket, S3Key: !Ref CodeKey }

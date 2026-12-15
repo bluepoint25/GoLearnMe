@@ -3,8 +3,8 @@
 > **Vamos a estudiar. Alguien en el mundo quiere enseñarte, gratis.**
 > ONG digital que conecta a personas que necesitan aprender con voluntarios de cualquier país que hablen su idioma. Conversan por chat y se ven por videollamada.
 
-🌐 **Demo en línea:** https://main.d3hb4loxtywx78.amplifyapp.com
-⚙️ **API:** https://7tvhjqr7yc.execute-api.us-east-1.amazonaws.com/health
+🌐 **Demo en línea:** https://main.d3vw5m9exotasl.amplifyapp.com
+⚙️ **API:** https://p8njrkrm6k.execute-api.us-east-1.amazonaws.com/health
 
 > El proyecto nació como *GoLearnMe* (solo Chile). Los recursos de AWS mantienen el prefijo `golearnme-` para no recrear tablas ni usuarios.
 
@@ -74,6 +74,7 @@ flowchart LR
 | **Amazon Cognito** | Registro, login, tokens JWT y **grupo `ong-admins`** para el equipo que aprueba cuentas | Contraseñas nunca pasan por nuestro backend; el rol de administrador viaja firmado dentro del token |
 | **Amazon DynamoDB** | 5 tablas *on-demand*, índice secundario y **TTL** | Latencia de milisegundos, contadores atómicos; las señales de videollamada se borran solas a los 10 minutos |
 | **Amazon S3** | Fotos de perfil | Subida directa desde el navegador con URL firmada (la Lambda no mueve bytes) |
+| **AWS IAM** | Rol propio de la Lambda con mínimo privilegio | Solo puede leer/escribir las tablas de la app y subir avatares; nada más de la cuenta |
 | **AWS CloudFormation** | Toda la infraestructura en [`infra/template.yaml`](infra/template.yaml) | Reproducible con un solo comando |
 | **Amazon CloudWatch** | Logs de las Lambdas | Monitoreo y depuración |
 
@@ -150,10 +151,11 @@ Let’s Study/  (carpeta GoLearnMe)
 
 ## 🚀 Cómo ejecutarlo
 
-**Requisitos:** Node 20+, Java 21, Maven 3.9, AWS CLI v2 y una cuenta AWS (probado en **AWS Academy Learner Lab**, que usa el rol `LabRole`).
+**Requisitos:** Node 20+, Java 21, Maven 3.9, AWS CLI v2 y una cuenta AWS. La plantilla crea su propio rol IAM para Lambda con **permisos mínimos** (solo las tablas `golearnme-*` y la carpeta de avatares). En AWS Academy Learner Lab detecta `LabRole` y lo usa automáticamente.
 
 ```bash
-# 1. Credenciales: en Learner Lab > AWS Details > AWS CLI, copiar a ~/.aws/credentials
+# 1. Credenciales: aws configure --profile letsstudy  (usuario IAM propio; nunca la cuenta raíz)
+#    luego: export AWS_PROFILE=letsstudy
 export AWS_DEFAULT_REGION=us-east-1
 
 # 2. Backend + infraestructura (Lambda, API Gateway, Cognito, DynamoDB, S3)
@@ -200,7 +202,7 @@ Para que la demo muestre la plataforma con contenido, [`infra/seed.mjs`](infra/s
 - Chat y señalización en tiempo real con **API Gateway WebSocket** (hoy se consulta cada 2–3 s solo por lo nuevo).
 - Servidor **TURN** (por ejemplo en EC2 con coturn) para que la videollamada funcione también en redes corporativas que bloquean conexiones directas.
 - **Protección de menores**: consentimiento de un adulto responsable, verificación de antecedentes de voluntarios y botón para reportar conductas.
-- Recomendación inteligente de voluntarios con **Amazon Bedrock** (no disponible en Learner Lab).
+- Recomendación inteligente de voluntarios con **Amazon Bedrock** 
 - Notificaciones por correo con **Amazon SES** y moderación de comentarios.
 - Valoraciones por voluntario y verificación de títulos profesionales.
 
