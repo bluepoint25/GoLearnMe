@@ -48,7 +48,7 @@ public class UserService {
 
     /** Datos que nunca salen hacia otras personas. */
     private static final Set<String> PRIVATE = Set.of(
-            "email", "volunteerArea", "reviewNote", "reviewedBy", "reviewedAt", "submittedAt");
+            "email", "volunteerArea", "reviewNote", "reviewedBy", "reviewerId", "reviewedAt", "submittedAt");
 
     private final String table = Dynamo.table("USERS_TABLE", "golearnme-users");
     private final StatsService stats;
@@ -188,7 +188,10 @@ public class UserService {
         Map<String, Object> user = new LinkedHashMap<>(before);
         user.put("status", decision);
         user.put("reviewNote", str(body.get("note")));
-        user.put("reviewedBy", admin.name());
+        // A la persona revisada solo se le muestra "Equipo LetsStudy": el nombre de quien revisa no se expone,
+        // para que nadie pueda hacerse pasar por esa persona. El id interno queda para auditoría.
+        user.put("reviewedBy", "Equipo LetsStudy");
+        user.put("reviewerId", admin.id());
         user.put("reviewedAt", Instant.now().toString());
         persist(before, user);
         return user;

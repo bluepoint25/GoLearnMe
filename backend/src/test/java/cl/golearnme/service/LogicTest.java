@@ -26,7 +26,9 @@ class LogicTest {
     @Test
     void publicProfileHidesEmailAndOngNotes() {
         Map<String, Object> pub = UserService.toPublic(Map.of("userId", "1", "email", "a@b.cl", "name", "Ana",
-                "reviewNote", "nota interna"));
+                "reviewNote", "nota interna", "reviewerId", "admin-sub", "reviewedBy", "Equipo LetsStudy"));
+        assertFalse(pub.containsKey("reviewerId"));
+        assertFalse(pub.containsKey("reviewedBy"));
         assertFalse(pub.containsKey("email"));
         assertFalse(pub.containsKey("reviewNote"));
         assertEquals("Ana", pub.get("name"));
@@ -35,7 +37,8 @@ class LogicTest {
     @Test
     void authUserReadsNameAndAdminGroup() {
         AuthUser u = AuthUser.fromClaims(Map.of("sub", "abc", "email", "pepa@correo.cl"));
-        assertEquals("pepa", u.name());
+        assertEquals("Usuario", u.name());
+        assertFalse(u.name().contains("pepa"), "el correo nunca debe convertirse en nombre visible");
         assertFalse(u.admin());
         assertTrue(AuthUser.fromClaims(Map.of("sub", "x", "cognito:groups", "[ong-admins]")).admin());
         assertFalse(AuthUser.fromClaims(Map.of("sub", "x", "cognito:groups", "[ong-admins-old]")).admin());

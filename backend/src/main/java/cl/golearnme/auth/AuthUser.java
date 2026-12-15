@@ -16,7 +16,8 @@ public record AuthUser(String id, String email, String name, boolean admin) {
             return null;
         }
         String email = claims.getOrDefault("email", "");
-        String name = claims.getOrDefault("name", email.contains("@") ? email.substring(0, email.indexOf('@')) : "Usuario");
+        // Nunca se usa el correo como nombre visible.
+        String name = claims.getOrDefault("name", "Usuario");
         // API Gateway entrega la lista de grupos como texto, por ejemplo "[ong-admins]".
         String groups = claims.getOrDefault("cognito:groups", "");
         boolean admin = groups.replaceAll("[\\[\\]\"]", " ").matches(".*(^|[\\s,])" + ADMIN_GROUP + "([\\s,]|$).*");
