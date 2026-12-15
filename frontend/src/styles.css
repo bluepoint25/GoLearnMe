@@ -500,3 +500,57 @@ legend { font-weight: 800; font-size: 1.2rem; padding: 0 .5rem 0 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* ---------- Responsive: reglas finales (van al final para ganar a los estilos de componentes) ---------- */
+@media (max-width: 760px) {
+  .hide-sm { display: none !important; }
+  .header__bar { gap: .75rem; }
+}
+/* En pantallas táctiles, todo lo que se toca mide al menos ~44px de alto */
+@media (pointer: coarse), (max-width: 760px) {
+  .chip--btn { min-height: 44px; padding-inline: .95rem; }
+  .topics a { min-height: 44px; display: inline-flex; align-items: center; }
+}
+@media (max-width: 760px) {
+  /* El alto real visible en celulares (sin la barra del navegador) */
+  .chat-layout { height: calc(100vh - var(--header-h) - 3rem); height: calc(100dvh - var(--header-h) - 3rem); }
+  .chat__head { padding: .7rem .85rem; gap: .5rem; }
+  .chat__form { padding: .6rem; }
+  .request { padding: 1.15rem; }
+  .request__head { flex-wrap: wrap; }
+  .request .row, .vol-state .row { flex-wrap: wrap; }
+  .request .row .btn { flex: 1 1 auto; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: 0 0 auto; }
+  .call__local { right: .6rem; bottom: .6rem; width: 32vw; }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  .chat__head .show-sm { display: none; }
+}
+/* Que nada empuje la página hacia los lados, incluso con el texto en su tamaño máximo (A+) */
+fieldset { min-width: 0; }
+select, input, textarea { max-width: 100%; }
+h1, h2, h3 { overflow-wrap: break-word; }
+.menu__guest .row, .cta .row, .hero .row { flex-wrap: wrap; }
+@media (max-width: 980px) {
+  .hero__grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 760px) {
+  .hero h1 { font-size: min(3rem, 13vw); }
+  h1 { font-size: min(2.4rem, 10.5vw); }
+  .auth-card h1 { font-size: min(2.1rem, 9vw); }
+}
+.auth-page { grid-template-columns: minmax(0, 1fr); }
+.auth-card { min-width: 0; justify-self: center; }
+@media (max-width: 860px) {
+  .reviews-block { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+}
+@media (max-width: 760px) {
+  .status-banner__inner { flex-direction: column; align-items: flex-start; gap: .5rem; }
+  .call__label { width: 100%; text-align: center; margin: 0; }
+}
+/* Tablet: el header no alcanza para todo, los accesos rápidos quedan dentro del menú */
+@media (max-width: 1080px) {
+  .header__quick { display: none; }
+}
+.header__quick a, .header__actions .btn { white-space: nowrap; }
