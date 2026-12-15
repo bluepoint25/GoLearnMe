@@ -5,9 +5,12 @@ import Avatar from './Avatar';
 import ReviewCarousel from './ReviewCarousel';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../lib/api';
+import A11yBar from './A11yBar';
+import { useT } from '../context/PrefsContext';
 
 export default function Header() {
   const { user, logout } = useAuth();
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [reviews, setReviews] = useState([]);
   const [unread, setUnread] = useState(0);
@@ -41,14 +44,16 @@ export default function Header() {
     <header className={`header ${open ? 'header--open' : ''}`}>
       <div className="header__bar container">
         <Logo onClick={close} />
-        <nav className="header__quick" aria-label="Accesos rápidos">
-          <NavLink to="/buscar">Buscar ayuda</NavLink>
-          <NavLink to={user ? '/voluntariado' : '/registro'}>Ser voluntario</NavLink>
+        <nav className="header__quick" aria-label={t('nav.quick')}>
+          <NavLink to="/buscar">{t('nav.search')}</NavLink>
+          <NavLink to={user ? '/voluntariado' : '/registro?rol=voluntario'}>{t('nav.teach')}</NavLink>
+          {user?.isAdmin && <NavLink to="/ong">{t('nav.ong')}</NavLink>}
         </nav>
         <div className="header__actions">
-          {!user && <Link to="/ingresar" className="btn btn--ghost hide-sm">Ingresar</Link>}
+          <A11yBar className="hide-sm" />
+          {!user && <Link to="/ingresar" className="btn btn--ghost hide-sm">{t('nav.login')}</Link>}
           {user && (
-            <Link to="/mensajes" className="icon-btn" aria-label={`Mensajes${unread ? `, ${unread} sin leer` : ''}`}>
+            <Link to="/mensajes" className="icon-btn" aria-label={unread ? t('nav.messagesUnread', { n: unread }) : t('nav.messages')}>
               💬{unread > 0 && <span className="dot-count">{unread}</span>}
             </Link>
           )}
@@ -57,7 +62,7 @@ export default function Header() {
             className={`hamburger ${open ? 'is-open' : ''}`}
             aria-expanded={open}
             aria-controls="main-menu"
-            aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+            aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')}
             onClick={() => setOpen((o) => !o)}
           >
             <span /><span /><span />
@@ -72,34 +77,35 @@ export default function Header() {
               <div className="menu__user">
                 <Avatar name={user.name} url={user.avatarUrl} size={52} />
                 <div>
-                  <strong>Hola, {user.name.split(' ')[0]} 👋</strong>
+                  <strong>{t('nav.hello', { name: user.name.split(' ')[0] })}</strong>
                   <span className={`chip ${isVolunteer ? 'chip--highlight' : 'chip--soft'}`}>
-                    {isVolunteer ? '💙 Voluntario/a' : '📘 Receptor/a'}
+                    {t(`role.${user.role}`)}{user.status !== 'APROBADO' ? `: ${t(`status.${user.status}`)}` : ''}
                   </span>
                 </div>
               </div>
             ) : (
               <div className="menu__guest">
-                <p>Únete gratis y encuentra a alguien que te enseñe, o comparte lo que sabes.</p>
+                <p>{t('nav.guest')}</p>
                 <div className="row">
-                  <Link to="/registro" className="btn btn--primary" onClick={close}>Crear cuenta</Link>
-                  <Link to="/ingresar" className="btn btn--ghost" onClick={close}>Ingresar</Link>
+                  <Link to="/registro" className="btn btn--primary" onClick={close}>{t('nav.signup')}</Link>
+                  <Link to="/ingresar" className="btn btn--ghost" onClick={close}>{t('nav.login')}</Link>
                 </div>
               </div>
             )}
 
             <ul className="menu__links">
-              <li><NavLink to="/" end onClick={close}><span>🏠</span> Inicio</NavLink></li>
-              <li><NavLink to="/buscar" onClick={close}><span>🔎</span> Buscar ayuda</NavLink></li>
-              <li><NavLink to="/perfil" onClick={close}><span>👤</span> Perfil</NavLink></li>
-              <li><NavLink to="/voluntariado" onClick={close}><span>💙</span> Voluntario {isVolunteer && <em className="chip chip--highlight">activo</em>}</NavLink></li>
+              <li><NavLink to="/" end onClick={close}><span>🏠</span> {t('nav.home')}</NavLink></li>
+              <li><NavLink to="/buscar" onClick={close}><span>🔎</span> {t('nav.search')}</NavLink></li>
+              <li><NavLink to="/perfil" onClick={close}><span>👤</span> {t('nav.profile')}</NavLink></li>
+              <li><NavLink to="/voluntariado" onClick={close}><span>💙</span> {t('nav.volunteer')} {isVolunteer && user.status === 'APROBADO' && !user.paused && <em className="chip chip--highlight">{t('nav.active')}</em>}</NavLink></li>
               <li>
                 <NavLink to="/mensajes" onClick={close}>
-                  <span>💬</span> Mensajes {unread > 0 && <em className="dot-count dot-count--inline">{unread}</em>}
+                  <span>💬</span> {t('nav.messages')} {unread > 0 && <em className="dot-count dot-count--inline">{unread}</em>}
                 </NavLink>
               </li>
-              <li><NavLink to="/configuracion" onClick={close}><span>⚙️</span> Configuración</NavLink></li>
-              <li><Link to="/#comentarios" onClick={close}><span>⭐</span> Comentarios</Link></li>
+              <li><NavLink to="/configuracion" onClick={close}><span>⚙️</span> {t('nav.settings')}</NavLink></li>
+              {user?.isAdmin && <li><NavLink to="/ong" onClick={close}><span>🛡️</span> {t('nav.ong')}</NavLink></li>}
+              <li><Link to="/#comentarios" onClick={close}><span>⭐</span> {t('nav.reviews')}</Link></li>
             </ul>
             {user && (
               <button
@@ -107,13 +113,14 @@ export default function Header() {
                 className="btn btn--link menu__logout"
                 onClick={() => { logout(); close(); navigate('/'); }}
               >
-                Cerrar sesión
+                {t('nav.logout')}
               </button>
             )}
+            <A11yBar className="menu__a11y" />
           </div>
 
-          <aside className="menu__col menu__reviews" aria-label="Lo que dice la comunidad">
-            <h3>Lo que dice la comunidad</h3>
+          <aside className="menu__col menu__reviews" aria-label={t('nav.community')}>
+            <h3>{t('nav.community')}</h3>
             <ReviewCarousel reviews={reviews} compact interval={4500} />
           </aside>
         </div>

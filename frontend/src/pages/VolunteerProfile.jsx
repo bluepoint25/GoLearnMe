@@ -1,30 +1,33 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../lib/api';
-import { areaIcon } from '../lib/catalog';
+import { AREAS, countryName, flag, languageName } from '../lib/catalog';
 import { useAuth } from '../context/AuthContext';
+import { usePrefs } from '../context/PrefsContext';
 import Avatar from '../components/Avatar';
 
 export default function VolunteerProfile() {
   const { id } = useParams();
   const { user } = useAuth();
+  const { t, lang, errorText } = usePrefs();
   const navigate = useNavigate();
   const [v, setV] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    api.volunteer(id).then(setV).catch((e) => setError(e.message));
-  }, [id]);
+    api.volunteer(id).then(setV).catch((e) => setError(errorText(e)));
+  }, [id, errorText]);
 
   const contact = async () => {
     if (!user) return navigate('/ingresar', { state: { from: `/voluntarios/${id}` } });
     setBusy(true);
+    setError('');
     try {
       const conv = await api.openConversation(id);
       navigate(`/mensajes/${conv.conversationId}`);
     } catch (e) {
-      setError(e.message);
+      setError(errorText(e));
       setBusy(false);
     }
   };
@@ -33,50 +36,53 @@ export default function VolunteerProfile() {
   if (!v) return <div className="page-loading"><span className="spinner" /></div>;
 
   const isMe = user?.userId === v.userId;
+  const icon = AREAS.find((a) => a.id === v.area)?.icon;
+  const canWrite = user && (user.status === 'APROBADO' || user.isAdmin);
 
   return (
     <div className="container page narrow">
-      <Link to="/buscar" className="btn btn--link">Volver a la búsqueda</Link>
+      <Link to="/buscar" className="btn btn--link">‹ {t('vp.back')}</Link>
       <article className="card profile-card">
-        <div className="profile-card__banner" />
         <div className="profile-card__head">
           <Avatar name={v.name} url={v.avatarUrl} size={110} />
           <div>
             <h1>{v.name}</h1>
             <p className="lead">{v.profession}</p>
             <div className="row wrap">
-              <span className="chip chip--area">{areaIcon(v.area)} {v.area}</span>
-              {v.modality && <span className="chip chip--soft">{v.modality === 'Ambas' ? 'Online o presencial' : v.modality}</span>}
-              <span className="badge-free">Clases gratis</span>
+              <span className="chip chip--area">{icon} {t(`area.${v.area}`)}</span>
+              {v.modality && <span className="chip">{t(`modality.${v.modality}`)}</span>}
+              <span className="badge-free">{t('card.free')}</span>
             </div>
           </div>
         </div>
 
         <dl className="facts">
-          {v.workplace && <div><dt>Dónde trabaja</dt><dd>{v.workplace}</dd></div>}
-          <div><dt>Región</dt><dd>{v.region}{v.comuna ? `, ${v.comuna}` : ''}</dd></div>
-          {v.availability && <div><dt>Disponibilidad</dt><dd>{v.availability}</dd></div>}
-          {v.topics && <div><dt>Temas</dt><dd>{v.topics}</dd></div>}
+          <div><dt>{t('card.where')}</dt><dd>{flag(v.country)} {countryName(v.country, lang)}{v.city ? `, ${v.city}` : ''}</dd></div>
+          <div><dt>{t('card.speaks')}</dt><dd>{(v.languages || []).map((l) => languageName(l, lang)).join(', ')}</dd></div>
+          {v.workplace && <div><dt>{t('card.works')}</dt><dd>{v.workplace}</dd></div>}
+          {v.availability && <div><dt>{t('vp.availability')}</dt><dd>{v.availability}</dd></div>}
+          {v.topics && <div><dt>{t('vp.topics')}</dt><dd>{v.topics}</dd></div>}
         </dl>
 
         {v.bio && (
           <section>
-            <h2>Sobre mí</h2>
+            <h2>{t('vp.about')}</h2>
             <p className="pre">{v.bio}</p>
           </section>
         )}
 
         {error && <p className="alert alert--error">{error}</p>}
         {isMe ? (
-          <Link to="/voluntariado" className="btn btn--primary btn--lg">Editar mi perfil de voluntario</Link>
+          <p className="muted">{t('vp.self')} <Link to="/voluntariado">{t('profile.volunteerLink')}</Link></p>
         ) : (
-          <button type="button" className="btn btn--accent btn--lg btn--block" onClick={contact} disabled={busy}>
-            {busy ? 'Abriendo chat…' : `💬 Enviar mensaje a ${v.name.split(' ')[0]}`}
-          </button>
+          <>
+            <button type="button" className="btn btn--accent btn--lg btn--block" onClick={contact} disabled={busy || (user && !canWrite)}>
+              {busy ? '…' : user ? t('vp.contact') : t('vp.loginToContact')}
+            </button>
+            {user && !canWrite && <p className="muted small center">{t('vp.contactHint')}</p>}
+          </>
         )}
-        <p className="muted small center">
-          GoLearnMe solo conecta personas. Nunca pagues por una clase: aquí todo es voluntario.
-        </p>
+        <p className="muted small center">{t('footer.safety')}</p>
       </article>
     </div>
   );

@@ -36,11 +36,11 @@ public class ReviewService {
     public Map<String, Object> create(Map<String, Object> user, Map<String, Object> body) {
         String text = String.valueOf(body.getOrDefault("text", "")).trim();
         if (text.length() < 10 || text.length() > 400) {
-            throw ApiException.badRequest("El comentario debe tener entre 10 y 400 caracteres");
+            throw ApiException.badRequest("review_length", "El comentario debe tener entre 10 y 400 caracteres");
         }
         int rating = body.get("rating") instanceof Number n ? n.intValue() : 5;
         if (rating < 1 || rating > 5) {
-            throw ApiException.badRequest("La calificación debe ser de 1 a 5");
+            throw ApiException.badRequest("review_rating", "La calificación debe ser de 1 a 5");
         }
         String now = Instant.now().toString();
         Map<String, Object> review = new LinkedHashMap<>();
@@ -49,7 +49,7 @@ public class ReviewService {
         review.put("userId", user.get("userId"));
         review.put("name", user.get("name"));
         review.put("role", user.getOrDefault("role", "RECEPTOR"));
-        review.put("region", user.get("region"));
+        review.put("country", user.get("country"));
         review.put("text", text);
         review.put("rating", rating);
         review.put("createdAt", now);

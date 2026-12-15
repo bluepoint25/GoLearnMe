@@ -14,6 +14,8 @@ import BecomeVolunteer from './pages/BecomeVolunteer';
 import Messages from './pages/Messages';
 import Settings from './pages/Settings';
 import NotFound from './pages/NotFound';
+import Admin from './pages/Admin';
+import StatusBanner from './components/StatusBanner';
 
 function Private({ children }) {
   const { user, loading } = useAuth();
@@ -40,8 +42,10 @@ export default function App() {
 
   return (
     <>
+      <a href="#main" className="skip-link">Skip to content</a>
       <Header />
-      <main>
+      <StatusBanner />
+      <main id="main">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/buscar" element={<Search />} />
@@ -53,6 +57,7 @@ export default function App() {
           <Route path="/mensajes" element={<Private><Messages /></Private>} />
           <Route path="/mensajes/:conversationId" element={<Private><Messages /></Private>} />
           <Route path="/configuracion" element={<Private><Settings /></Private>} />
+          <Route path="/ong" element={<Private><Admin /></Private>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>

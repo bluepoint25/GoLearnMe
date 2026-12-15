@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -56,10 +57,12 @@ public class ChatService {
     /** Abre (o recupera) la conversación entre el usuario y otra persona. */
     public Map<String, Object> open(Map<String, Object> me, String otherId) {
         String myId = (String) me.get("userId");
-        if (otherId == null || otherId.isBlank()) throw ApiException.badRequest("Falta la persona con quien conversar");
-        if (otherId.equals(myId)) throw ApiException.badRequest("No puedes iniciar un chat contigo mismo");
+        if (otherId == null || otherId.isBlank()) throw ApiException.badRequest("user_missing", "Falta la persona con quien conversar");
+        if (otherId.equals(myId)) throw ApiException.badRequest("self_chat", "No puedes iniciar un chat contigo mismo");
         Map<String, Object> other = users.find(otherId);
-        if (other == null) throw ApiException.notFound("La persona no existe");
+        if (other == null) throw ApiException.notFound("user_not_found", "La persona no existe");
+        requireApproved(me);
+        if (!UserService.isApproved(other)) throw ApiException.forbidden("other_not_approved", "Esta persona aún no ha sido aprobada por la ONG");
 
         String convId = conversationId(myId, otherId);
         var existing = Dynamo.client().getItem(GetItemRequest.builder().tableName(convTable)
@@ -97,11 +100,12 @@ public class ChatService {
         String myId = (String) me.get("userId");
         String otherId = assertParticipant(myId, convId);
         String clean = text == null ? "" : text.trim();
-        if (clean.isEmpty()) throw ApiException.badRequest("El mensaje está vacío");
-        if (clean.length() > 2000) throw ApiException.badRequest("El mensaje es demasiado largo");
+        if (clean.isEmpty()) throw ApiException.badRequest("message_empty", "El mensaje está vacío");
+        if (clean.length() > 2000) throw ApiException.badRequest("message_long", "El mensaje es demasiado largo");
 
         Map<String, Object> other = users.find(otherId);
-        if (other == null) throw ApiException.notFound("La persona ya no existe");
+        if (other == null) throw ApiException.notFound("user_not_found", "La persona ya no existe");
+        requireApproved(me);
 
         String now = Instant.now().toString();
         Map<String, Object> msg = new LinkedHashMap<>();
@@ -140,6 +144,67 @@ public class ChatService {
                 .build();
     }
 
+    // ---------------------------------------------------------------- Videollamada (señalización WebRTC)
+
+    private static final Set<String> SIGNALS = Set.of("offer", "answer", "reject", "bye");
+
+    /**
+     * Guarda una señal WebRTC (oferta, respuesta, rechazo o colgar). El video viaja directo entre
+     * los navegadores; por aquí solo pasa la descripción de la sesión. Las señales expiran solas
+     * a los 10 minutos gracias al TTL de DynamoDB.
+     */
+    public Map<String, Object> signal(Map<String, Object> me, String convId, Map<String, Object> body) {
+        String myId = (String) me.get("userId");
+        assertParticipant(myId, convId);
+        requireApproved(me);
+        String type = String.valueOf(body.get("type"));
+        if (!SIGNALS.contains(type)) throw ApiException.badRequest("signal_invalid", "Señal no válida");
+        Object sdp = body.get("sdp");
+        if (sdp != null && String.valueOf(sdp).length() > 60_000) throw ApiException.badRequest("signal_invalid", "Señal demasiado grande");
+
+        Instant now = Instant.now();
+        Map<String, Object> sig = new LinkedHashMap<>();
+        sig.put("conversationId", "SIG#" + convId);
+        sig.put("sk", now + "#" + UUID.randomUUID().toString().substring(0, 8));
+        sig.put("from", myId);
+        sig.put("fromName", me.get("name"));
+        sig.put("type", type);
+        sig.put("callId", String.valueOf(body.getOrDefault("callId", "")));
+        if (sdp != null) sig.put("sdp", String.valueOf(sdp));
+        sig.put("createdAt", now.toString());
+        sig.put("ttl", now.getEpochSecond() + 600);
+        Dynamo.client().putItem(PutItemRequest.builder().tableName(msgTable).item(Dynamo.fromMap(sig)).build());
+        sig.remove("ttl");
+        return sig;
+    }
+
+    /** Señales de la otra persona posteriores a {@code after} (o de los últimos 2 minutos). */
+    public List<Map<String, Object>> signals(String userId, String convId, String after) {
+        assertParticipant(userId, convId);
+        String from = after != null && !after.isBlank() ? after : Instant.now().minusSeconds(120).toString();
+        return Dynamo.client().query(QueryRequest.builder().tableName(msgTable)
+                        .keyConditionExpression("conversationId = :c AND sk > :a")
+                        .expressionAttributeValues(Map.of(":c", Dynamo.s("SIG#" + convId), ":a", Dynamo.s(from)))
+                        .build())
+                .items().stream().map(Dynamo::toMap)
+                .filter(m -> !userId.equals(m.get("from")))
+                .peek(m -> m.remove("ttl"))
+                .toList();
+    }
+
+    /** Indica si dos personas ya tienen una conversación abierta. */
+    public boolean connected(String userId, String otherId) {
+        var res = Dynamo.client().getItem(GetItemRequest.builder().tableName(convTable)
+                .key(Map.of("userId", Dynamo.s(userId), "conversationId", Dynamo.s(conversationId(userId, otherId)))).build());
+        return res.hasItem() && !res.item().isEmpty();
+    }
+
+    private static void requireApproved(Map<String, Object> me) {
+        if (!UserService.isApproved(me) && !Boolean.TRUE.equals(me.get("isAdmin"))) {
+            throw ApiException.forbidden("not_approved", "Tu cuenta está en revisión por la ONG. Te avisaremos cuando sea aprobada.");
+        }
+    }
+
     private void markRead(String userId, String convId) {
         try {
             Dynamo.client().updateItem(b -> b.tableName(convTable)
@@ -154,12 +219,12 @@ public class ChatService {
 
     /** Verifica que el usuario participe en la conversación y devuelve el id de la otra persona. */
     private static String assertParticipant(String userId, String convId) {
-        if (convId == null) throw ApiException.notFound("Conversación no encontrada");
+        if (convId == null) throw ApiException.notFound("conversation_not_found", "Conversación no encontrada");
         String[] parts = convId.split("_");
-        if (parts.length != 2) throw ApiException.notFound("Conversación no encontrada");
+        if (parts.length != 2) throw ApiException.notFound("conversation_not_found", "Conversación no encontrada");
         if (parts[0].equals(userId)) return parts[1];
         if (parts[1].equals(userId)) return parts[0];
-        throw ApiException.forbidden("No participas en esta conversación");
+        throw ApiException.forbidden("not_participant", "No participas en esta conversación");
     }
 
     private static Map<String, Object> inboxEntry(String ownerId, String convId, Map<String, Object> other,
@@ -170,6 +235,7 @@ public class ChatService {
         m.put("otherUserId", other.get("userId"));
         m.put("otherName", other.getOrDefault("name", "Usuario"));
         m.put("otherArea", other.get("area"));
+        m.put("otherRole", other.get("role"));
         m.put("otherAvatar", other.get("avatarUrl"));
         m.put("lastMessage", last);
         m.put("unread", 0);

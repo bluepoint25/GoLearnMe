@@ -33,13 +33,20 @@ export function AuthProvider({ children }) {
     return refresh();
   };
 
-  const register = async ({ name, email, password, role, region }) => {
-    await auth.signUp({ name, email, password });
+  /**
+   * Crea la cuenta en Cognito y envía la solicitud a la ONG con todo el perfil.
+   * Si la cuenta ya existía (por ejemplo, un intento anterior que falló a la mitad),
+   * intenta ingresar con la misma contraseña y completa la solicitud.
+   */
+  const register = async ({ email, password, ...profile }) => {
+    try {
+      await auth.signUp({ name: profile.name, email, password });
+    } catch (err) {
+      if (err.code !== 'UsernameExistsException') throw err;
+    }
     await auth.signIn(email, password);
     await api.me();
-    const updated = await api.updateMe(
-      role === 'VOLUNTARIO' ? { name, region } : { name, region, role: 'RECEPTOR' },
-    );
+    const updated = await api.updateMe(profile);
     setUser(updated);
     return updated;
   };

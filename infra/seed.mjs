@@ -10,56 +10,66 @@ import { join } from 'node:path';
 const now = Date.now();
 const iso = (minutesAgo) => new Date(now - minutesAgo * 60_000).toISOString();
 
+// [nombre, país, ciudad, idiomas, área, profesión, lugar de trabajo, modalidad, disponibilidad, temas, bio]
 const volunteers = [
-  ['Camila Rojas', 'Matemáticas', 'Profesora de Matemáticas', 'Liceo Bicentenario de Ñuñoa', 'Metropolitana de Santiago', 'Ñuñoa', 'Ambas', 'Lunes y miércoles 18:00–20:00', 'álgebra, PAES, cálculo I', 'Llevo 8 años preparando estudiantes para la PAES. Me encanta explicar con ejemplos de la vida diaria y sin apuro.'],
-  ['Matías Fuentes', 'Música', 'Guitarrista y profesor de música', 'Escuela Moderna de Música', 'Valparaíso', 'Viña del Mar', 'Presencial', 'Sábados en la mañana', 'guitarra, teoría musical, armonía', 'Toco hace 15 años. Enseño guitarra desde cero: acordes, ritmo y tus canciones favoritas.'],
-  ['Valentina Muñoz', 'Idiomas', 'Profesora de Inglés', 'Instituto Chileno Británico', 'Biobío', 'Concepción', 'Online', 'Martes y jueves 19:00–21:00', 'inglés conversacional, TOEIC, entrevistas', 'Te ayudo a perder el miedo a hablar inglés. Clases conversacionales y preparación de entrevistas laborales.'],
-  ['Diego Soto', 'Informática', 'Desarrollador de software', 'Startup tecnológica en Santiago', 'Metropolitana de Santiago', 'Providencia', 'Online', 'Fines de semana', 'Python, JavaScript, Git, primeros pasos en programación', 'Aprendí a programar gracias a alguien que me ayudó gratis. Ahora quiero devolver la mano.'],
-  ['Fernanda Contreras', 'Abogacía', 'Abogada laboral', 'Clínica jurídica universitaria', 'La Araucanía', 'Temuco', 'Ambas', 'Viernes en la tarde', 'derecho laboral, contratos, finiquitos', 'Oriento en dudas laborales y explico tus derechos de forma simple. No reemplaza una asesoría legal formal.'],
-  ['Javier Álvarez', 'Medicina', 'Médico general', 'CESFAM de Antofagasta', 'Antofagasta', 'Antofagasta', 'Online', 'Domingos 10:00–12:00', 'anatomía, fisiología, preparación EUNACOM', 'Apoyo a estudiantes de carreras de la salud con anatomía y fisiología. Repasamos con casos clínicos.'],
-  ['Antonia Herrera', 'Teatro y Artes Escénicas', 'Actriz y profesora de teatro', 'Compañía de Teatro Regional', 'Maule', 'Talca', 'Presencial', 'Miércoles 17:00–19:00', 'expresión oral, improvisación, hablar en público', 'El teatro me enseñó a comunicarme. Te ayudo a perder el miedo a hablar en público.'],
-  ['Sebastián Torres', 'Redes y Telecomunicaciones', 'Ingeniero en redes', 'Empresa de telecomunicaciones', 'Coquimbo', 'La Serena', 'Online', 'Martes 20:00–22:00', 'CCNA, subnetting, configuración de routers', 'Certificado CCNA. Te ayudo con fundamentos de redes, subnetting y laboratorios en Packet Tracer.'],
-  ['Catalina Morales', 'Finanzas', 'Ingeniera comercial', 'Banco en Puerto Montt', 'Los Lagos', 'Puerto Montt', 'Ambas', 'Sábados en la tarde', 'presupuesto familiar, Excel financiero, ahorro', 'Enseño finanzas personales: cómo armar un presupuesto, entender créditos y ahorrar.'],
-  ['Ignacio Vargas', 'Logística', 'Jefe de logística', 'Centro de distribución en Pudahuel', 'Metropolitana de Santiago', 'Pudahuel', 'Online', 'Jueves 19:00–21:00', 'gestión de inventario, Excel, cadena de suministro', 'Comparto lo que he aprendido en 10 años de bodega y distribución. Ideal si buscas trabajo en el rubro.'],
-  ['Josefa Pizarro', 'Comercial y Ventas', 'Ejecutiva comercial', 'Retail en Iquique', 'Tarapacá', 'Iquique', 'Online', 'Lunes 18:00–20:00', 'ventas, atención al cliente, emprendimiento', 'Ayudo a emprendedores a vender mejor: cómo presentar su producto y atender clientes.'],
-  ['Tomás Reyes', 'Física', 'Profesor de Física', 'Colegio en Punta Arenas', 'Magallanes', 'Punta Arenas', 'Online', 'Martes y jueves 17:00–18:30', 'mecánica, electricidad, PAES ciencias', 'La física está en todas partes. Te explico paso a paso y con experimentos caseros.'],
+  ['Camila Rojas', 'CL', 'Santiago', ['es', 'en'], 'math', 'Profesora de Matemáticas', 'Liceo Bicentenario de Ñuñoa', 'both', 'Lunes y miércoles 18:00–20:00 (GMT-3)', 'álgebra, fracciones, cálculo I', 'Llevo 8 años preparando estudiantes. Me encanta explicar con ejemplos de la vida diaria y sin apuro.'],
+  ['Lucas Almeida', 'BR', 'São Paulo', ['pt', 'es', 'en'], 'it', 'Desenvolvedor de software', 'Fintech em São Paulo', 'online', 'Sábados 10:00–13:00 (GMT-3)', 'Python, JavaScript, Git', 'Aprendi a programar com ajuda gratuita. Agora quero devolver. Também falo espanhol.'],
+  ['Valentina Gómez', 'MX', 'Guadalajara', ['es', 'en'], 'languages', 'Profesora de inglés', 'Instituto de idiomas', 'online', 'Martes y jueves 19:00–21:00 (GMT-6)', 'inglés conversacional, entrevistas de trabajo', 'Te ayudo a perder el miedo a hablar inglés, con conversación real desde la primera clase.'],
+  ['Amina Diallo', 'SN', 'Dakar', ['fr', 'en'], 'biology', 'Enseignante de biologie', 'Lycée public de Dakar', 'online', 'Mercredi 17:00–19:00 (GMT)', 'biologie cellulaire, génétique', 'Je prépare des élèves au baccalauréat. La science doit être accessible à tous.'],
+  ['James Okafor', 'NG', 'Lagos', ['en'], 'finance', 'Financial analyst', 'Commercial bank', 'online', 'Sundays 14:00–16:00 (WAT)', 'personal budgeting, Excel, saving', 'I teach personal finance basics: budgeting, understanding loans and building savings.'],
+  ['Sofía Martínez', 'ES', 'Valencia', ['es', 'en', 'fr'], 'literature', 'Profesora de lengua', 'IES público de Valencia', 'both', 'Viernes por la tarde (CET)', 'comprensión lectora, redacción, ortografía', 'Leer bien abre todas las puertas. Te ayudo a escribir con claridad y confianza.'],
+  ['Priya Sharma', 'IN', 'Bengaluru', ['hi', 'en'], 'engineering', 'Civil engineer', 'Infrastructure consultancy', 'online', 'Saturdays 18:00–20:00 (IST)', 'statics, AutoCAD, engineering maths', 'I mentor engineering students, especially girls who are the first in their family at university.'],
+  ['Mateo Quispe', 'PE', 'Cusco', ['es', 'qu'], 'history', 'Profesor de historia', 'Colegio rural de Cusco', 'both', 'Domingos 10:00–12:00 (GMT-5)', 'historia andina, historia universal', 'Enseño en castellano y en quechua. La historia se entiende mejor en tu propia lengua.'],
+  ['Yuki Tanaka', 'JP', 'Osaka', ['ja', 'en'], 'music', 'Pianist and music teacher', 'Community music school', 'online', 'Weekends (JST)', 'piano, music theory, sight reading', 'Music is for everyone. I teach piano from zero with songs you love.'],
+  ['Ahmed Hassan', 'EG', 'Cairo', ['ar', 'en'], 'medicine', 'General practitioner', 'Public hospital', 'online', 'Fridays 16:00–18:00 (EET)', 'anatomy, physiology, first aid', 'I help health students with anatomy and physiology using real clinical cases.'],
+  ['Lena Schmidt', 'DE', 'Berlin', ['de', 'en', 'es'], 'physics', 'Physiklehrerin', 'Gymnasium in Berlin', 'online', 'Dienstag 18:00–19:30 (CET)', 'mechanics, electricity, exam prep', 'Physik ist überall. I also teach in English and Spanish.'],
+  ['Andrés Castillo', 'CO', 'Medellín', ['es'], 'psychology', 'Psicólogo educacional', 'Fundación educativa', 'online', 'Miércoles 19:00–21:00 (GMT-5)', 'técnicas de estudio, ansiedad ante exámenes', 'Te enseño a organizar tu estudio y manejar los nervios antes de una prueba.'],
+  ['Marie Joseph', 'HT', 'Port-au-Prince', ['ht', 'fr'], 'math', 'Professeure de mathématiques', 'École communautaire', 'online', 'Samedi matin (EST)', 'arithmétique, algèbre de base', 'J’enseigne en créole et en français. Les maths, pas à pas.'],
+  ['Tomás Reyes', 'AR', 'Córdoba', ['es', 'it'], 'chemistry', 'Profesor de química', 'Universidad pública', 'both', 'Martes y jueves 17:00–18:30 (GMT-3)', 'química general, estequiometría', 'La química está en la cocina. Te explico con experimentos caseros.'],
+  ['Nguyen Thi Lan', 'VN', 'Hanoi', ['vi', 'en'], 'design', 'Graphic designer', 'Design studio', 'online', 'Sundays (ICT)', 'Figma, typography, portfolio', 'I help beginners build their first design portfolio, for free.'],
+  ['Grace Wanjiru', 'KE', 'Nairobi', ['sw', 'en'], 'sales', 'Small business coach', 'Women entrepreneurs network', 'both', 'Thursdays 18:00–20:00 (EAT)', 'selling online, customer service, bookkeeping', 'I coach small business owners to sell better and keep clear accounts.'],
 ];
 
 const reviews = [
-  ['Martina G.', 'RECEPTOR', 'Metropolitana de Santiago', 'Gracias a Camila subí mi puntaje PAES de matemáticas. Nunca pensé que alguien me ayudaría gratis.', 5],
-  ['Luis P.', 'RECEPTOR', 'Biobío', 'Practiqué inglés para mi entrevista y quedé en el trabajo. ¡Esta plataforma cambia vidas!', 5],
-  ['Rocío A.', 'VOLUNTARIO', 'Valparaíso', 'Ser voluntaria aquí me recordó por qué elegí enseñar. Mis alumnos son muy motivados.', 5],
-  ['Pedro M.', 'RECEPTOR', 'La Araucanía', 'Me orientaron con mi finiquito cuando no podía pagar un abogado. Muy agradecido.', 5],
-  ['Daniela S.', 'RECEPTOR', 'Los Lagos', 'Aprendí a ordenar mis finanzas y por fin estoy ahorrando. Súper fácil encontrar ayuda.', 4],
-  ['Andrés F.', 'VOLUNTARIO', 'Metropolitana de Santiago', 'Enseñar programación los sábados es lo mejor de mi semana. El chat hace todo muy simple.', 5],
+  ['Martina G.', 'RECEPTOR', 'CL', 'Gracias a Camila entendí fracciones antes de mi prueba. Nunca pensé que alguien me ayudaría gratis.', 5],
+  ['Luis P.', 'RECEPTOR', 'MX', 'Practiqué inglés para mi entrevista y quedé en el trabajo. ¡Y todo por videollamada!', 5],
+  ['Aïcha B.', 'RECEPTOR', 'SN', 'Amina m’a aidée en biologie. Merci à toute l’équipe de LetsStudy.', 5],
+  ['Rocío A.', 'VOLUNTARIO', 'ES', 'Ser voluntaria aquí me recordó por qué elegí enseñar. Me encanta tener alumnos de otros países.', 5],
+  ['Daniel K.', 'RECEPTOR', 'KE', 'Grace helped me open my small shop online. Very easy to find someone who speaks my language.', 4],
+  ['Juan Q.', 'RECEPTOR', 'PE', 'Encontré un profesor que habla quechua como mi abuela. Así sí entiendo la historia.', 5],
 ];
 
-const users = volunteers.map(([name, area, profession, workplace, region, comuna, modality, availability, topics, bio], i) => ({
+const users = volunteers.map(([name, country, city, languages, area, profession, workplace, modality, availability, topics, bio], i) => ({
   userId: { S: `demo-${String(i + 1).padStart(2, '0')}` },
   name: { S: name },
   role: { S: 'VOLUNTARIO' },
+  status: { S: 'APROBADO' },
+  country: { S: country },
+  city: { S: city },
+  languages: { L: languages.map((l) => ({ S: l })) },
   area: { S: area },
   volunteerArea: { S: area },
   profession: { S: profession },
   workplace: { S: workplace },
-  region: { S: region },
-  comuna: { S: comuna },
   modality: { S: modality },
   availability: { S: availability },
   topics: { S: topics },
   bio: { S: bio },
   demo: { BOOL: true },
-  createdAt: { S: iso(60 * 24 * (20 - i)) },
-  volunteerSince: { S: iso(60 * 24 * (20 - i)) },
+  createdAt: { S: iso(60 * 24 * (30 - i)) },
+  submittedAt: { S: iso(60 * 24 * (30 - i)) },
+  reviewedAt: { S: iso(60 * 24 * (29 - i)) },
+  reviewedBy: { S: 'Equipo LetsStudy' },
+  volunteerSince: { S: iso(60 * 24 * (29 - i)) },
 }));
 
-const reviewItems = reviews.map(([name, role, region, text, rating], i) => ({
+const reviewItems = reviews.map(([name, role, country, text, rating], i) => ({
   pk: { S: 'REVIEW' },
   sk: { S: `${iso(60 * (i + 1))}#demo${i}` },
   userId: { S: `demo-review-${i}` },
   name: { S: name },
   role: { S: role },
-  region: { S: region },
+  country: { S: country },
   text: { S: text },
   rating: { N: String(rating) },
   demo: { BOOL: true },
@@ -78,20 +88,31 @@ function batch(table, requests) {
   }
 }
 
+/** Borra todos los ítems de demostración que ya existan (por ejemplo, de una versión anterior). */
+function clearDemo(table, keyNames) {
+  const out = JSON.parse(aws('dynamodb', 'scan', '--table-name', table, '--filter-expression', '#d = :t',
+    '--expression-attribute-names', '{"#d":"demo"}', '--expression-attribute-values', '{":t":{"BOOL":true}}',
+    '--projection-expression', keyNames.join(','), '--output', 'json'));
+  const keys = out.Items.map((it) => Object.fromEntries(keyNames.map((k) => [k, it[k]])));
+  if (keys.length) batch(table, keys.map((Key) => ({ DeleteRequest: { Key } })));
+  return keys.length;
+}
+
 const remove = process.argv.includes('--remove');
 try {
+  const removedUsers = clearDemo('golearnme-users', ['userId']);
+  clearDemo('golearnme-reviews', ['pk', 'sk']);
   if (remove) {
-    batch('golearnme-users', users.map((u) => ({ DeleteRequest: { Key: { userId: u.userId } } })));
-    batch('golearnme-reviews', reviewItems.map((r) => ({ DeleteRequest: { Key: { pk: r.pk, sk: r.sk } } })));
     aws('dynamodb', 'update-item', '--table-name', 'golearnme-stats', '--key', '{"id":{"S":"volunteers"}}',
       '--update-expression', 'ADD #v :d', '--expression-attribute-names', '{"#v":"value"}',
-      '--expression-attribute-values', JSON.stringify({ ':d': { N: String(-users.length) } }));
+      '--expression-attribute-values', JSON.stringify({ ':d': { N: String(-removedUsers) } }));
     console.log('Datos de demostración eliminados.');
   } else {
     batch('golearnme-users', users.map((Item) => ({ PutRequest: { Item } })));
     batch('golearnme-reviews', reviewItems.map((Item) => ({ PutRequest: { Item } })));
-    aws('dynamodb', 'put-item', '--table-name', 'golearnme-stats',
-      '--item', JSON.stringify({ id: { S: 'volunteers' }, value: { N: String(users.length) } }));
+    aws('dynamodb', 'update-item', '--table-name', 'golearnme-stats', '--key', '{"id":{"S":"volunteers"}}',
+      '--update-expression', 'ADD #v :d', '--expression-attribute-names', '{"#v":"value"}',
+      '--expression-attribute-values', JSON.stringify({ ':d': { N: String(users.length - removedUsers) } }));
     console.log(`Cargados ${users.length} voluntarios y ${reviewItems.length} comentarios de demostración.`);
   }
 } finally {

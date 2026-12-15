@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import Avatar from './Avatar';
+import { usePrefs } from '../context/PrefsContext';
+import { countryName, flag } from '../lib/catalog';
 
 export default function ReviewCarousel({ reviews, compact = false, interval = 5000 }) {
+  const { t, lang } = usePrefs();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = reviews?.length || 0;
@@ -12,7 +15,7 @@ export default function ReviewCarousel({ reviews, compact = false, interval = 50
     return () => clearInterval(id);
   }, [count, paused, interval]);
 
-  if (!count) return <p className="muted center">Aún no hay comentarios. ¡Sé la primera persona en dejar uno!</p>;
+  if (!count) return <p className="muted">{t('reviews.empty')}</p>;
 
   const go = (d) => setIndex((i) => (i + d + count) % count);
 
@@ -21,12 +24,12 @@ export default function ReviewCarousel({ reviews, compact = false, interval = 50
       className={`carousel ${compact ? 'carousel--compact' : ''}`}
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      aria-roledescription="carrusel"
+      aria-roledescription="carousel"
     >
       <div className="carousel__track" style={{ transform: `translateX(-${index * 100}%)` }}>
         {reviews.map((r) => (
           <figure className="carousel__slide" key={r.id} aria-hidden={reviews[index]?.id !== r.id}>
-            <div className="stars" aria-label={`${r.rating} de 5 estrellas`}>
+            <div className="stars" aria-label={`${r.rating}/5`}>
               {'★'.repeat(r.rating || 5)}<span>{'★'.repeat(5 - (r.rating || 5))}</span>
             </div>
             <blockquote>“{r.text}”</blockquote>
@@ -35,7 +38,7 @@ export default function ReviewCarousel({ reviews, compact = false, interval = 50
               <div>
                 <strong>{r.name}</strong>
                 <span className="muted">
-                  {r.role === 'VOLUNTARIO' ? 'Voluntario/a' : 'Recibió ayuda'}{r.region ? `, ${r.region}` : ''}
+                  {r.role === 'VOLUNTARIO' ? t('role.VOLUNTARIO') : t('reviews.helped')}{r.country ? `, ${flag(r.country)} ${countryName(r.country, lang)}` : ''}
                 </span>
               </div>
             </figcaption>
@@ -44,7 +47,7 @@ export default function ReviewCarousel({ reviews, compact = false, interval = 50
       </div>
       {count > 1 && (
         <div className="carousel__controls">
-          <button type="button" onClick={() => go(-1)} aria-label="Comentario anterior">‹</button>
+          <button type="button" onClick={() => go(-1)} aria-label={t('reviews.prev')}>‹</button>
           <div className="carousel__dots">
             {reviews.map((r, i) => (
               <button
@@ -52,11 +55,11 @@ export default function ReviewCarousel({ reviews, compact = false, interval = 50
                 key={r.id}
                 className={i === index ? 'active' : ''}
                 onClick={() => setIndex(i)}
-                aria-label={`Ir al comentario ${i + 1}`}
+                aria-label={t('reviews.goto', { n: i + 1 })}
               />
             ))}
           </div>
-          <button type="button" onClick={() => go(1)} aria-label="Comentario siguiente">›</button>
+          <button type="button" onClick={() => go(1)} aria-label={t('reviews.next')}>›</button>
         </div>
       )}
     </div>

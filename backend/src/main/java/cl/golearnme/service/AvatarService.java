@@ -19,9 +19,9 @@ public class AvatarService {
     private final S3Presigner presigner = S3Presigner.create();
 
     public Map<String, Object> uploadUrl(String userId, String contentType) {
-        if (bucket.isBlank()) throw new ApiException(503, "Subida de imágenes no configurada");
+        if (bucket.isBlank()) throw new ApiException(503, "avatar_error", "Subida de imágenes no configurada");
         String ext = EXT.get(contentType);
-        if (ext == null) throw ApiException.badRequest("Solo se aceptan imágenes JPG, PNG o WEBP");
+        if (ext == null) throw ApiException.badRequest("image_type", "Solo se aceptan imágenes JPG, PNG o WEBP");
         String key = "avatars/" + userId + "/" + UUID.randomUUID() + "." + ext;
         var presigned = presigner.presignPutObject(PutObjectPresignRequest.builder()
                 .signatureDuration(Duration.ofMinutes(5))

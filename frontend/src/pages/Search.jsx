@@ -1,119 +1,101 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../lib/api';
-import { AREAS, MODALITIES, REGIONS } from '../lib/catalog';
+import { useAuth } from '../context/AuthContext';
+import { usePrefs } from '../context/PrefsContext';
+import { MODALITIES } from '../lib/catalog';
+import { useAllVolunteers } from '../lib/useVolunteers';
+import WorldMap from '../components/WorldMap';
+import { AreaSelect, CountrySelect, LanguageSelect } from '../components/Fields';
 import VolunteerCard from '../components/VolunteerCard';
 
+const KEYS = ['area', 'country', 'lang', 'modality', 'q'];
+
 export default function Search() {
+  const { user } = useAuth();
+  const { t, lang: uiLang, errorText } = usePrefs();
   const [params, setParams] = useSearchParams();
-  const area = params.get('area') || '';
-  const region = params.get('region') || '';
-  const modality = params.get('modality') || '';
-  const q = params.get('q') || '';
-  const [text, setText] = useState(q);
-  const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const filters = Object.fromEntries(KEYS.map((k) => [k, params.get(k) || '']));
+  const [q, setQ] = useState(filters.q);
+  const [results, setResults] = useState(null);
   const [error, setError] = useState('');
-  const [showFilters, setShowFilters] = useState(false);
+  const [open, setOpen] = useState(false);
+  const { byCountry } = useAllVolunteers();
+  const key = KEYS.map((k) => filters[k]).join('|');
+
+  const myLangs = user?.languages?.length ? user.languages : [uiLang];
 
   useEffect(() => {
-    setLoading(true);
+    setResults(null);
     setError('');
-    api.volunteers({ area, region, modality, q })
+    api.volunteers({ ...filters, myCountry: user?.country || '', myLangs: myLangs.join(',') })
       .then(setResults)
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [area, region, modality, q]);
-
-  useEffect(() => {
-    const id = setTimeout(() => {
-      if (text !== q) update('q', text);
-    }, 400);
-    return () => clearTimeout(id);
+      .catch((e) => { setError(errorText(e)); setResults([]); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text]);
+  }, [key, user?.country, myLangs.join(',')]);
 
-  function update(key, value) {
+  const update = (k, v) => {
     const next = new URLSearchParams(params);
-    if (value) next.set(key, value); else next.delete(key);
+    if (v) next.set(k, v); else next.delete(k);
     setParams(next, { replace: true });
-  }
-
-  const clear = () => { setText(''); setParams({}, { replace: true }); };
-  const active = [area, region, modality, q].filter(Boolean).length;
+  };
+  const active = KEYS.filter((k) => filters[k]).length;
 
   return (
     <div className="container page">
       <header className="page__head">
-        <h1>Encuentra ayuda gratuita</h1>
-        <p className="muted">Filtra por área profesional y región de Chile.</p>
+        <h1>{t('search.title')}</h1>
+        <p className="muted">{t('search.lead')}</p>
       </header>
 
       <div className="search-layout">
-        <aside className={`filters card ${showFilters ? 'filters--open' : ''}`}>
+        <button type="button" className="btn btn--ghost show-sm" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          {t('search.showFilters', { n: active })}
+        </button>
+        <aside className={`filters card ${open ? 'filters--open' : ''}`}>
           <div className="filters__head">
-            <h2>Filtros </h2>
-            {active > 0 && <button type="button" className="btn btn--link" onClick={clear}>Limpiar</button>}
+            <h2>{t('search.filters')}</h2>
+            {active > 0 && <button type="button" className="btn btn--link" onClick={() => { setQ(''); setParams({}, { replace: true }); }}>{t('search.clear')}</button>}
           </div>
-          <label className="field">
-            <span>Palabra clave</span>
-            <input value={text} onChange={(e) => setText(e.target.value)} placeholder="ej: guitarra, Excel, inglés…" />
+          <WorldMap selected={filters.country} counts={byCountry} label={t('search.mapTitle')} onSelect={(c) => update('country', c)} />
+          <label className="field"><span>{t('search.country')}</span>
+            <CountrySelect value={filters.country} onChange={(v) => update('country', v)} emptyLabel={t('search.anyCountry')} />
           </label>
-          <label className="field">
-            <span>Región</span>
-            <select value={region} onChange={(e) => update('region', e.target.value)}>
-              <option value="">Todo Chile</option>
-              {REGIONS.map((r) => <option key={r}>{r}</option>)}
+          <label className="field"><span>{t('search.language')}</span>
+            <LanguageSelect value={filters.lang} onChange={(v) => update('lang', v)} emptyLabel={t('search.anyLanguage')} />
+          </label>
+          <label className="field"><span>{t('search.area')}</span>
+            <AreaSelect value={filters.area} onChange={(v) => update('area', v)} emptyLabel={t('search.anyArea')} />
+          </label>
+          <label className="field"><span>{t('search.modality')}</span>
+            <select value={filters.modality} onChange={(e) => update('modality', e.target.value)}>
+              <option value="">{t('search.anyModality')}</option>
+              {MODALITIES.filter((m) => m !== 'both').map((m) => <option key={m} value={m}>{t(`modality.${m}`)}</option>)}
             </select>
           </label>
-          <label className="field">
-            <span>Modalidad</span>
-            <select value={modality} onChange={(e) => update('modality', e.target.value)}>
-              <option value="">Cualquiera</option>
-              {MODALITIES.map((m) => <option key={m}>{m}</option>)}
-            </select>
-          </label>
-          <div className="field">
-            <span>Área</span>
-            <div className="chips-wrap">
-              <button type="button" className={`chip chip--btn ${!area ? 'is-active' : ''}`} onClick={() => update('area', '')}>
-                Todas
-              </button>
-              {AREAS.map((a) => (
-                <button
-                  type="button"
-                  key={a.name}
-                  className={`chip chip--btn ${area === a.name ? 'is-active' : ''}`}
-                  onClick={() => update('area', area === a.name ? '' : a.name)}
-                >
-                  {a.icon} {a.name}
-                </button>
-              ))}
-            </div>
-          </div>
+          <form className="field" onSubmit={(e) => { e.preventDefault(); update('q', q.trim()); }}>
+            <label htmlFor="search-q">{t('search.q')}</label>
+            <input id="search-q" value={q} onChange={(e) => setQ(e.target.value)} onBlur={() => update('q', q.trim())}
+              placeholder={t('search.qPlaceholder')} />
+          </form>
         </aside>
 
-        <section>
-          <div className="results-bar">
-            <p>
-              {loading ? 'Buscando…' : <><b>{results.length}</b> voluntario{results.length === 1 ? '' : 's'} disponible{results.length === 1 ? '' : 's'}</>}
-            </p>
-            <button type="button" className="btn btn--ghost show-sm" onClick={() => setShowFilters((s) => !s)}>
-              {showFilters ? 'Ocultar filtros' : `Filtros${active ? ` (${active})` : ''}`}
-            </button>
-          </div>
+        <section className="results" aria-live="polite">
+          {results === null && <div className="page-loading"><span className="spinner" /></div>}
           {error && <p className="alert alert--error">{error}</p>}
-          {loading ? (
-            <div className="cards-grid">{[1, 2, 3].map((i) => <div key={i} className="card skeleton" />)}</div>
-          ) : results.length ? (
-            <div className="cards-grid">{results.map((v) => <VolunteerCard key={v.userId} v={v} />)}</div>
-          ) : (
-            <div className="empty card">
-              <span>🔍</span>
-              <h3>Aún no hay voluntarios con esos filtros</h3>
-              <p className="muted">Prueba con otra región o con la modalidad online. ¡O invita a alguien que sepa del tema!</p>
-              <button type="button" className="btn btn--primary" onClick={clear}>Ver todos</button>
-            </div>
+          {results && !error && (
+            <>
+              <p className="results__count">{results.length === 1 ? t('search.count1') : t('search.count', { n: results.length })}</p>
+              {results.length === 0 ? (
+                <div className="empty card">
+                  <p><strong>{t('search.empty')}</strong></p>
+                  {filters.country && <p className="muted">{t('search.emptyHint')}</p>}
+                  {filters.country && <button type="button" className="btn btn--ghost" onClick={() => update('country', '')}>{t('search.anyCountry')}</button>}
+                </div>
+              ) : (
+                <div className="cards-grid">{results.map((v) => <VolunteerCard key={v.userId} v={v} />)}</div>
+              )}
+            </>
           )}
         </section>
       </div>

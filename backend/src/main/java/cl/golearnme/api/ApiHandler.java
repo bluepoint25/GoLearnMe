@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Punto de entrada único de la API REST de GoLearnMe (AWS Lambda + API Gateway HTTP API).
+ * Punto de entrada único de la API REST de LetsStudy (AWS Lambda + API Gateway HTTP API).
  * API Gateway valida el JWT de Amazon Cognito en las rutas privadas; aquí solo leemos los claims.
  */
 public class ApiHandler implements RequestHandler<APIGatewayV2HTTPEvent, APIGatewayV2HTTPResponse> {
@@ -38,10 +38,10 @@ public class ApiHandler implements RequestHandler<APIGatewayV2HTTPEvent, APIGate
         try {
             return json(200, route(event));
         } catch (ApiException e) {
-            return json(e.status(), Map.of("error", e.getMessage()));
+            return json(e.status(), Map.of("error", e.getMessage(), "code", e.code()));
         } catch (Exception e) {
             if (context != null) context.getLogger().log("ERROR " + e);
-            return json(500, Map.of("error", "Ocurrió un error inesperado, inténtalo nuevamente"));
+            return json(500, Map.of("error", "Ocurrió un error inesperado, inténtalo nuevamente", "code", "unexpected"));
         }
     }
 
@@ -53,9 +53,9 @@ public class ApiHandler implements RequestHandler<APIGatewayV2HTTPEvent, APIGate
         switch (routeKey) {
             // ---------- Rutas públicas ----------
             case "GET /health":
-                return Map.of("status", "ok", "service", "golearnme-api");
+                return Map.of("status", "ok", "service", "letsstudy-api");
             case "GET /catalog":
-                return Map.of("areas", Catalog.AREAS, "regions", Catalog.REGIONS, "modalities", Catalog.MODALITIES);
+                return Map.of("areas", Catalog.AREAS, "languages", Catalog.LANGUAGES, "levels", Catalog.LEVELS, "modalities", Catalog.MODALITIES);
             case "GET /stats":
                 return STATS.all();
             case "POST /stats/visit":
@@ -64,7 +64,8 @@ public class ApiHandler implements RequestHandler<APIGatewayV2HTTPEvent, APIGate
             case "GET /reviews":
                 return REVIEWS.latest(20);
             case "GET /volunteers":
-                return USERS.searchVolunteers(query.get("area"), query.get("region"), query.get("q"), query.get("modality"));
+                return USERS.searchVolunteers(query.get("area"), query.get("country"), query.get("lang"), query.get("q"),
+                        query.get("modality"), query.get("myCountry"), query.get("myLangs"));
             case "GET /volunteers/{id}":
                 return USERS.publicProfile(path.get("id"));
             default:
@@ -86,7 +87,13 @@ public class ApiHandler implements RequestHandler<APIGatewayV2HTTPEvent, APIGate
             case "GET /conversations/{id}/messages" -> CHAT.messages(auth.id(), path.get("id"), query.get("after"));
             case "POST /conversations/{id}/messages" ->
                     CHAT.send(USERS.getOrCreate(auth), path.get("id"), (String) body.get("text"));
-            default -> throw ApiException.notFound("Ruta no encontrada: " + routeKey);
+            case "GET /conversations/{id}/signal" -> CHAT.signals(auth.id(), path.get("id"), query.get("after"));
+            case "POST /conversations/{id}/signal" -> CHAT.signal(USERS.getOrCreate(auth), path.get("id"), body);
+            case "GET /people/{id}" ->
+                    USERS.profileFor(auth, path.get("id"), CHAT.connected(auth.id(), path.get("id")));
+            case "GET /admin/requests" -> USERS.requests(auth, query.get("status"));
+            case "POST /admin/requests/{id}" -> USERS.decide(auth, path.get("id"), body);
+            default -> throw ApiException.notFound("route_not_found", "Ruta no encontrada: " + routeKey);
         };
     }
 
@@ -108,7 +115,7 @@ public class ApiHandler implements RequestHandler<APIGatewayV2HTTPEvent, APIGate
         try {
             return JSON.readValue(raw, new TypeReference<>() {});
         } catch (Exception e) {
-            throw ApiException.badRequest("JSON inválido");
+            throw ApiException.badRequest("bad_json", "JSON inválido");
         }
     }
 

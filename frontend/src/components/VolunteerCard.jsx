@@ -1,7 +1,10 @@
 import { Link } from 'react-router-dom';
 import Avatar from './Avatar';
+import { usePrefs } from '../context/PrefsContext';
+import { countryName, flag, languageName } from '../lib/catalog';
 
 export default function VolunteerCard({ v }) {
+  const { t, lang } = usePrefs();
   return (
     <Link to={`/voluntarios/${v.userId}`} className="vcard">
       <div className="vcard__who">
@@ -11,12 +14,19 @@ export default function VolunteerCard({ v }) {
           <p>{v.profession}</p>
         </div>
       </div>
-      <p className="vcard__bio">{v.bio}</p>
+      {(v.sharesLanguage || v.sameCountry) && (
+        <p className="vcard__match">
+          {v.sharesLanguage && <span className="chip chip--highlight">{t('card.sharesLanguage')}</span>}
+          {v.sameCountry && <span className="chip">{t('card.sameCountry')}</span>}
+        </p>
+      )}
+      {v.bio && <p className="vcard__bio">{v.bio}</p>}
       <dl className="vcard__meta">
-        <div><dt>Enseña</dt><dd>{v.area}{v.topics ? `: ${v.topics}` : ''}</dd></div>
-        {v.workplace && <div><dt>Trabaja en</dt><dd>{v.workplace}</dd></div>}
-        <div><dt>Región</dt><dd>{v.region}{v.comuna ? `, ${v.comuna}` : ''}</dd></div>
-        {v.modality && <div><dt>Clases</dt><dd>{v.modality === 'Ambas' ? 'Online o presencial' : v.modality}</dd></div>}
+        <div><dt>{t('card.teaches')}</dt><dd>{t(`area.${v.area}`)}{v.topics ? `: ${v.topics}` : ''}</dd></div>
+        <div><dt>{t('card.speaks')}</dt><dd>{(v.languages || []).map((l) => languageName(l, lang)).join(', ')}</dd></div>
+        <div><dt>{t('card.where')}</dt><dd>{flag(v.country)} {countryName(v.country, lang)}{v.city ? `, ${v.city}` : ''}</dd></div>
+        {v.workplace && <div><dt>{t('card.works')}</dt><dd>{v.workplace}</dd></div>}
+        {v.modality && <div><dt>{t('card.classes')}</dt><dd>{t(`modality.${v.modality}`)}</dd></div>}
       </dl>
     </Link>
   );

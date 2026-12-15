@@ -22,17 +22,9 @@ async function cognito(action, payload) {
 }
 
 function translate(err) {
-  const code = (err.__type || '').split('#').pop();
-  const map = {
-    UsernameExistsException: 'Ya existe una cuenta con ese correo.',
-    NotAuthorizedException: 'Correo o contraseña incorrectos.',
-    UserNotFoundException: 'Correo o contraseña incorrectos.',
-    InvalidPasswordException: 'La contraseña debe tener al menos 8 caracteres, una minúscula y un número.',
-    InvalidParameterException: 'Revisa los datos ingresados.',
-    LimitExceededException: 'Demasiados intentos, espera unos minutos.',
-    TooManyRequestsException: 'Demasiados intentos, espera unos minutos.',
-  };
-  return new Error(map[code] || err.message || 'Ocurrió un error');
+  const error = new Error(err.message || 'Error');
+  error.code = (err.__type || '').split('#').pop();
+  return error;
 }
 
 const decode = (jwt) => {

@@ -1,6 +1,6 @@
 /* =========================================================
-   GoLearnMe — sistema visual
-   Idea: el cuaderno cuadriculado escolar y la forma de Chile.
+   LetsStudy — sistema visual
+   Idea: el cuaderno cuadriculado escolar y el mapa del mundo.
    Celeste y blanco como base; amarillo destacador solo para acciones principales y "gratis".
    ========================================================= */
 :root {
@@ -84,6 +84,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn--link:hover { text-decoration: underline; }
 .btn--danger { background: var(--white); border-color: #f0c4cd; color: var(--danger); }
 .btn--danger:hover { background: var(--danger); color: var(--white); }
+.btn--danger-solid { background: var(--danger); color: #fff; }
+.btn--danger-solid:hover { background: #9e2338; color: #fff; }
 .btn--lg { padding: .95rem 1.75rem; font-size: 1.05rem; }
 .btn--sm { padding: .42rem .95rem; font-size: .9rem; }
 .btn--block { width: 100%; }
@@ -97,6 +99,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chip--soft { background: #f2f5f7; color: var(--ink-soft); }
 .chip--highlight { background: var(--marker-soft); color: #6b5100; }
 .chip--btn { border: 1px solid var(--line); background: var(--white); color: var(--ink); cursor: pointer; }
+.chip--ok { background: #e5f5ed; color: var(--ok); }
+.chip--bad { background: #fcebee; color: var(--danger); }
 .chip--btn:hover { border-color: var(--sky); }
 .chip--btn.is-active { background: var(--sky-strong); border-color: var(--sky-strong); color: var(--white); }
 .chips-wrap { display: flex; flex-wrap: wrap; gap: .4rem; }
@@ -147,43 +151,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* ---------- Hero: cuaderno cuadriculado + Chile de norte a sur ---------- */
 .hero { background: var(--white) var(--paper); border-bottom: 1px solid var(--line); padding: clamp(2.5rem, 6vw, 4.5rem) 0; }
-.hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(2rem, 5vw, 5rem); align-items: start; }
+.hero__grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
 .hero__text { padding-top: 1rem; }
-.hero h1 { max-width: 11ch; margin-bottom: .45em; }
+.hero h1 { font-size: clamp(3rem, 7.5vw, 6rem); margin-bottom: .3em; }
 .hero .lead { max-width: 46ch; }
 .search-box { display: flex; gap: .5rem; max-width: 560px; margin: 2rem 0 1.5rem; padding: .45rem; background: var(--white); border: 2px solid var(--ink); border-radius: 999px; }
-.search-box select { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0 1rem; font-size: 1.05rem; font-weight: 600; cursor: pointer; }
-.search-box select:focus { outline: none; }
+.search-box input, .search-box select { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0 1rem; font-size: 1.05rem; font-weight: 600; cursor: pointer; }
+.search-box input:focus, .search-box select:focus { outline: none; }
 .search-box:focus-within { outline: 3px solid var(--sky); outline-offset: 3px; }
 .hero__pulse { color: var(--ink-soft); max-width: 52ch; font-size: 1rem; }
 .hero__pulse b { color: var(--ink); background: linear-gradient(transparent 58%, var(--marker) 58%); }
-
-.chile { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.4rem 1.5rem 1.2rem; }
-.chile__title { font-weight: 800; font-size: 1.15rem; margin: 0 0 .8rem; }
-.chile__list { list-style: none; margin: 0; padding: 0 0 0 26px; position: relative; }
-.chile__list::before {
-  content: ''; position: absolute; left: 5px; top: 10px; bottom: 50px; width: 7px; border-radius: 7px;
-  background: var(--sky); transform-origin: top; animation: chileDraw 1.1s cubic-bezier(.4, 0, .2, 1) both;
-}
-@keyframes chileDraw { from { transform: scaleY(0); } }
-.chile__list li { position: relative; }
-.chile__list li::before {
-  content: ''; position: absolute; left: -26px; top: 50%; width: 17px; height: 17px; margin-top: -8.5px;
-  border-radius: 50%; background: var(--white); border: 3px solid var(--sky);
-  animation: chileDot .3s calc(var(--i) * 55ms + 200ms) both;
-}
-@keyframes chileDot { from { transform: scale(0); } }
-.chile__list li:has(a.has)::before { background: var(--sky); }
-.chile__list li:hover::before { background: var(--marker); border-color: var(--ink); }
-.chile__list a { display: flex; align-items: baseline; gap: .4rem; padding: .3rem .25rem; color: var(--ink-soft); text-decoration: none; font-size: .95rem; border-radius: 6px; }
-.chile__list a.has { color: var(--ink); font-weight: 600; }
-.chile__list a:hover { color: var(--ink); background: var(--wash); }
-.chile__name { white-space: nowrap; }
-.chile__dots { flex: 1; border-bottom: 2px dotted var(--line); transform: translateY(-4px); min-width: 1rem; }
-.chile__count { font-size: .82rem; white-space: nowrap; color: var(--ink-soft); font-weight: 500; }
-.chile__list a.has .chile__count { color: var(--sky-deep); font-weight: 700; }
-.chile__online { margin-top: .9rem; padding-top: .6rem; border-top: 1px dashed var(--line); }
-.chile__online::before { border-style: dashed !important; }
 
 /* ---------- Secciones ---------- */
 .section { padding: clamp(3rem, 7vw, 5.5rem) 0; }
@@ -204,7 +181,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .topics sup { font-size: .5em; font-weight: 700; color: var(--sky); margin-left: .15em; letter-spacing: 0; }
 
 /* Pasos: es una secuencia real, por eso van numerados */
-.steps { list-style: none; counter-reset: step; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+.steps { list-style: none; counter-reset: step; margin: 2rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
 .steps li { counter-increment: step; border-top: 7px solid var(--sky); border-radius: 4px 4px 0 0; padding-top: 1.25rem; }
 .steps li::before { content: counter(step); display: block; font-size: 3.2rem; font-weight: 800; line-height: 1; color: var(--sky); letter-spacing: -.04em; margin-bottom: .6rem; }
 .steps p { color: var(--ink-soft); }
@@ -214,6 +191,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cta p { margin: 0; }
 
 /* ---------- Tarjeta de voluntario (ficha) ---------- */
+.cards-grid { margin-top: 1rem; }
 .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.1rem; }
 .vcard { display: flex; flex-direction: column; gap: .9rem; padding: 1.35rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--r-md); color: var(--ink); text-decoration: none; transition: border-color .15s; }
 .vcard:hover { border-color: var(--sky); color: var(--ink); }
@@ -270,6 +248,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .alert { padding: .7rem 1rem; border-radius: var(--r-sm); font-weight: 600; font-size: .95rem; max-width: none; }
 .alert--error { background: #fcebee; color: var(--danger); }
 .alert--ok { background: #e5f5ed; color: var(--ok); }
+.alert--info { background: var(--wash); color: var(--sky-deep); margin-bottom: 1.25rem; }
 .segmented { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--wash); border-radius: 999px; }
 .segmented button { border: 0; background: transparent; padding: .5rem 1.1rem; border-radius: 999px; font-weight: 600; cursor: pointer; }
 .segmented button.is-active { background: var(--sky-strong); color: var(--white); }
@@ -356,7 +335,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .footer h4 { color: var(--white); font-size: 1rem; letter-spacing: 0; }
 .footer a { display: block; color: #d6e8f4; padding: .2rem 0; text-decoration: none; }
 .footer a:hover { color: var(--marker); }
-.footer__copy { text-align: center; margin: 2.5rem auto 0; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, .12); font-size: .9rem; color: #b3cfe2; max-width: none; }
+.footer__safety { text-align: center; margin: 2rem auto 0; color: var(--white); font-weight: 600; max-width: 70ch; }
+.footer__copy { text-align: center; margin: 1rem auto 0; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, .12); font-size: .9rem; color: #b3cfe2; max-width: none; }
 
 /* ---------- Utilidades ---------- */
 .page-loading { display: grid; place-items: center; padding: 4rem 0; }
@@ -367,26 +347,23 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* ---------- Responsive ---------- */
 @media (max-width: 980px) {
   .hero__grid { grid-template-columns: 1fr; }
-  .hero h1 { max-width: 13ch; }
+  .steps { grid-template-columns: 1fr 1fr; }
   .menu__inner { grid-template-columns: 1fr; gap: 1.5rem; }
   .footer__grid { grid-template-columns: 1fr 1fr; }
   .search-layout { grid-template-columns: 1fr; }
   .filters { position: static; max-height: none; display: none; }
   .filters--open { display: block; }
   .show-sm { display: inline-flex; }
-  /* Chile en dos columnas: el riel se quita y quedan las marcas */
-  .chile__list { padding-left: 0; columns: 2; column-gap: 2.25rem; }
-  .chile__list::before { display: none; }
-  .chile__list li { break-inside: avoid; padding-left: 22px; }
-  .chile__list li::before { left: 0; width: 14px; height: 14px; margin-top: -7px; border-width: 2.5px; }
-  .chile__online { margin-top: 0; padding-top: 0; border-top: 0; }
 }
 @media (max-width: 760px) {
   :root { --header-h: 62px; }
   body { font-size: 1rem; }
   .header__quick, .hide-sm { display: none; }
+  .reviews-block { grid-template-columns: 1fr; gap: 2rem; }
+  .status-banner__inner { flex-direction: column; align-items: flex-start; gap: .5rem; }
+  .call__label { width: 100%; text-align: center; margin: 0; }
   .search-box { flex-direction: column; border-radius: var(--r-md); padding: .5rem; }
-  .search-box select { padding: .6rem .5rem; }
+  .search-box input, .search-box select { padding: .6rem .5rem; }
   .search-box .btn { width: 100%; }
   .steps { grid-template-columns: 1fr; gap: 1.75rem; }
   .cta { flex-direction: column; align-items: flex-start; }
@@ -402,13 +379,123 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .auth-card { padding: 1.5rem; }
 }
 @media (max-width: 520px) {
-  .chile__list { columns: auto; padding-left: 26px; }
-  .chile__list::before { display: block; }
-  .chile__list li { padding-left: 0; }
-  .chile__list li::before { left: -26px; width: 17px; height: 17px; margin-top: -8.5px; border-width: 3px; }
   .footer__grid { grid-template-columns: 1fr; }
   .vcard__meta div { grid-template-columns: 4.8rem 1fr; }
 }
+/* ---------- Mapa del mundo ---------- */
+.hero__map { background: var(--white); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 1.25rem 1.25rem 1rem; }
+.hero__map h2 { font-size: 1.4rem; margin-bottom: .25rem; }
+.worldmap { margin: 0 0 .75rem; }
+.worldmap svg { display: block; width: 100%; height: auto; }
+.worldmap__c { fill: #d4e6f1; stroke: var(--white); stroke-width: .6; cursor: pointer; transition: fill .15s; }
+.worldmap__c.has { fill: var(--sky); fill-opacity: var(--w, 1); }
+.worldmap__c:hover { fill: var(--sky-deep); fill-opacity: 1; }
+.worldmap__c.is-selected { fill: var(--marker); fill-opacity: 1; stroke: var(--ink); stroke-width: 1; }
+.worldmap__caption { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; min-height: 1.8em; font-size: .95rem; }
+.worldmap__flag { font-size: 1.3rem; }
+.filters .worldmap { margin-bottom: 1rem; }
+.filters .worldmap__caption { font-size: .85rem; }
+.field--inline { margin: 0; }
+.results__count { font-weight: 700; margin-bottom: 0; }
+
+/* ---------- Accesibilidad: A− A+, contraste e idioma ---------- */
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; background: var(--marker); color: #000; padding: .6rem 1rem; border-radius: var(--r-sm); font-weight: 700; }
+.skip-link:focus { top: .75rem; }
+.a11y { display: flex; align-items: center; gap: .3rem; padding: 3px; border: 2px solid var(--line); border-radius: 999px; }
+.a11y__btn { min-width: 38px; height: 38px; padding: 0 .5rem; border-radius: 999px; border: 0; background: transparent; color: var(--ink); font-weight: 800; font-size: .9rem; cursor: pointer; display: inline-grid; place-items: center; grid-auto-flow: column; }
+.a11y__btn--big { font-size: 1.1rem; }
+.a11y__btn:hover:not(:disabled) { background: var(--wash); }
+.a11y__btn:disabled { opacity: .35; cursor: not-allowed; }
+.a11y__btn.is-on, .a11y__btn.is-on:hover:not(:disabled) { background: var(--ink); color: var(--white); }
+.a11y__lang select { height: 38px; border: 0; background: transparent; font-weight: 800; padding: 0 .35rem; cursor: pointer; }
+.menu__a11y { margin-top: 1.25rem; width: max-content; }
+
+/* ---------- Estado de la solicitud ---------- */
+.status-banner { background: var(--marker-soft); border-bottom: 1px solid #f0dc8a; }
+.status-banner.is-rejected { background: #fcebee; border-color: #f0c4cd; }
+.status-banner__inner { display: flex; align-items: center; gap: 1rem; justify-content: space-between; padding: .75rem 0; }
+.status-banner p { margin: 0; font-weight: 600; font-size: .95rem; }
+.vol-state { padding: 1.25rem 1.5rem; margin-bottom: 1.25rem; }
+.vol-state p { margin: 0 0 .5rem; }
+.vol-state--ok { border-color: var(--marker); background: var(--marker-soft); }
+.vol-state--highlight { background: var(--wash); }
+
+/* ---------- Registro ---------- */
+.auth-card--wide { width: min(760px, 100%); }
+.auth-card fieldset { border: 0; border-top: 1px solid var(--line); margin: 0 0 1rem; padding: 1.25rem 0 0; }
+.form fieldset { border: 0; border-top: 1px solid var(--line); margin: 1rem 0; padding: 1.25rem 0 0; }
+legend { font-weight: 800; font-size: 1.2rem; padding: 0 .5rem 0 0; }
+.field__label { font-weight: 600; margin-bottom: .5rem; }
+.field small { font-weight: 400; }
+
+/* ---------- Chat: necesidad y videollamada ---------- */
+.chat__who { min-width: 0; }
+.chat__need { background: var(--marker-soft); border-bottom: 1px solid #f0dc8a; padding: .65rem 1.25rem; }
+.chat__need summary { font-weight: 700; cursor: pointer; }
+.chat__need p { margin: .4rem 0 0; white-space: pre-line; }
+.call { position: fixed; inset: 0; z-index: 200; background: #000; display: flex; flex-direction: column; }
+.call__stage { position: relative; flex: 1; min-height: 0; }
+.call__remote { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.call__local { position: absolute; right: 1rem; bottom: 1rem; width: min(28vw, 220px); aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-md); border: 3px solid #fff; background: #222; transform: scaleX(-1); }
+.call__status { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 1.4rem; font-weight: 700; margin: 0; max-width: none; }
+.call__bar { display: flex; align-items: center; justify-content: center; gap: .75rem; padding: 1rem; background: #000; color: #fff; flex-wrap: wrap; }
+.call__label { margin-right: auto; font-weight: 600; }
+.call__btn { width: 48px; height: 48px; border-radius: 50%; border: 2px solid #fff; background: transparent; font-size: 1.2rem; cursor: pointer; }
+.call__btn.is-off { background: #fff; }
+.call-toast { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 190; width: min(360px, calc(100% - 2.5rem)); background: var(--white); color: var(--ink); border: 2px solid var(--ink); border-radius: var(--r-md); padding: 1.1rem 1.25rem; box-shadow: 0 18px 40px rgba(15, 79, 120, .25); }
+.call-toast p { margin: 0 0 .75rem; }
+
+/* ---------- Panel de la ONG ---------- */
+.tabs { display: flex; gap: .35rem; border-bottom: 2px solid var(--line); margin-bottom: 1.5rem; flex-wrap: wrap; }
+.tabs button { border: 0; background: none; padding: .7rem 1rem; font-weight: 700; color: var(--ink-soft); cursor: pointer; box-shadow: inset 0 -3px 0 transparent; margin-bottom: -2px; }
+.tabs button.is-active { color: var(--ink); box-shadow: inset 0 -3px 0 var(--sky); }
+.tabs__count { display: inline-block; min-width: 1.6em; padding: 0 .4em; border-radius: 999px; background: var(--wash); color: var(--sky-deep); font-size: .85rem; margin-left: .25rem; }
+.requests { display: grid; gap: 1.25rem; }
+.request { padding: 1.5rem; }
+.request__head { display: flex; gap: 1rem; align-items: center; margin-bottom: 1rem; }
+.request__head h2 { font-size: 1.3rem; margin: 0; }
+.request__head p { margin: 0; }
+.request__head .chip { margin-left: auto; }
+.request .facts { margin-bottom: 1.25rem; }
+.facts__wide { grid-column: 1 / -1; }
+.vcard__match { margin: 0; display: flex; gap: .35rem; flex-wrap: wrap; }
+.reviews-block { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+.reviews-block .review-form { margin-top: 0; }
+
+/* ---------- Alto contraste: fondo negro, texto blanco ---------- */
+[data-theme="contrast"] {
+  --white: #000000;
+  --wash: #1a1a1a;
+  --sky: #5cc8ff;
+  --sky-strong: #8fdcff;
+  --sky-deep: #b5e8ff;
+  --ink: #ffffff;
+  --ink-soft: #d9d9d9;
+  --line: #8a8a8a;
+  --grid: rgba(255, 255, 255, .07);
+  --marker-soft: #3a3000;
+  --danger: #ff8a9c;
+  --ok: #7ee0b0;
+  color-scheme: dark;
+}
+[data-theme="contrast"] .btn--primary, [data-theme="contrast"] .btn--primary:hover,
+[data-theme="contrast"] .segmented button.is-active, [data-theme="contrast"] .chip--btn.is-active,
+[data-theme="contrast"] .bubble-msg.is-mine { color: #000; }
+[data-theme="contrast"] .bubble-msg.is-mine time { color: #000; }
+[data-theme="contrast"] .chip--highlight, [data-theme="contrast"] .status-banner, [data-theme="contrast"] .chat__need { color: #ffe680; border-color: #ffe680; }
+[data-theme="contrast"] .alert--error, [data-theme="contrast"] .chip--bad, [data-theme="contrast"] .status-banner.is-rejected { background: #2a0008; }
+[data-theme="contrast"] .alert--ok, [data-theme="contrast"] .chip--ok { background: #002a16; }
+[data-theme="contrast"] .footer { background: #000; border-top: 2px solid var(--line); color: #fff; }
+[data-theme="contrast"] .footer a, [data-theme="contrast"] .footer .muted, [data-theme="contrast"] .footer__copy { color: #fff; }
+[data-theme="contrast"] .worldmap__c { fill: #3a3a3a; stroke: #000; }
+[data-theme="contrast"] .worldmap__c.has { fill: var(--sky); }
+[data-theme="contrast"] .worldmap__c.is-selected { stroke: #fff; }
+[data-theme="contrast"] .topics a { color: #8a8a8a; }
+[data-theme="contrast"] .topics a.has { color: #fff; }
+[data-theme="contrast"] .skeleton { background: #1a1a1a; }
+[data-theme="contrast"] .menu__backdrop { background: rgba(0, 0, 0, .6); }
+[data-theme="contrast"] .avatar { color: #fff; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   html { scroll-behavior: auto; }

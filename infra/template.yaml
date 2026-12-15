@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
-  GoLearnMe - plataforma altruista de clases particulares gratuitas en Chile.
+  LetsStudy - ONG digital que conecta a personas de todo el mundo con voluntarios que enseñan gratis.
   API serverless en Java 21 (AWS Lambda + API Gateway HTTP API), Amazon Cognito,
   Amazon DynamoDB y Amazon S3.
 
@@ -61,6 +61,8 @@ Resources:
       KeySchema:
         - { AttributeName: conversationId, KeyType: HASH }
         - { AttributeName: sk, KeyType: RANGE }
+      # Las señales de videollamada se borran solas a los 10 minutos
+      TimeToLiveSpecification: { AttributeName: ttl, Enabled: true }
 
   ReviewsTable:
     Type: AWS::DynamoDB::Table
@@ -143,6 +145,14 @@ Resources:
         - { Name: name, AttributeDataType: String, Required: true, Mutable: true }
       LambdaConfig:
         PreSignUp: !GetAtt PreSignUpFunction.Arn
+
+  # Equipo de la ONG que revisa y aprueba a voluntarios y beneficiarios
+  OngAdminsGroup:
+    Type: AWS::Cognito::UserPoolGroup
+    Properties:
+      GroupName: ong-admins
+      Description: Equipo de la ONG que aprueba o rechaza solicitudes
+      UserPoolId: !Ref UserPool
 
   PreSignUpPermission:
     Type: AWS::Lambda::Permission
@@ -324,6 +334,47 @@ Resources:
     Properties:
       ApiId: !Ref HttpApi
       RouteKey: 'POST /conversations/{id}/messages'
+      Target: !Sub 'integrations/${ApiIntegration}'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref CognitoAuthorizer
+
+  RouteGetSignal:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'GET /conversations/{id}/signal'
+      Target: !Sub 'integrations/${ApiIntegration}'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref CognitoAuthorizer
+  RoutePostSignal:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'POST /conversations/{id}/signal'
+      Target: !Sub 'integrations/${ApiIntegration}'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref CognitoAuthorizer
+  RouteGetPerson:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'GET /people/{id}'
+      Target: !Sub 'integrations/${ApiIntegration}'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref CognitoAuthorizer
+  RouteAdminRequests:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'GET /admin/requests'
+      Target: !Sub 'integrations/${ApiIntegration}'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref CognitoAuthorizer
+  RouteAdminDecide:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: 'POST /admin/requests/{id}'
       Target: !Sub 'integrations/${ApiIntegration}'
       AuthorizationType: JWT
       AuthorizerId: !Ref CognitoAuthorizer
