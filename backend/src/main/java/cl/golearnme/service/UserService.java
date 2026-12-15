@@ -188,9 +188,9 @@ public class UserService {
         Map<String, Object> user = new LinkedHashMap<>(before);
         user.put("status", decision);
         user.put("reviewNote", str(body.get("note")));
-        // A la persona revisada solo se le muestra "Equipo LetsStudy": el nombre de quien revisa no se expone,
+        // A la persona revisada solo se le muestra "Equipo Let’s Study": el nombre de quien revisa no se expone,
         // para que nadie pueda hacerse pasar por esa persona. El id interno queda para auditoría.
-        user.put("reviewedBy", "Equipo LetsStudy");
+        user.put("reviewedBy", "Equipo Let’s Study");
         user.put("reviewerId", admin.id());
         user.put("reviewedAt", Instant.now().toString());
         persist(before, user);

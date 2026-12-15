@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Punto de entrada único de la API REST de LetsStudy (AWS Lambda + API Gateway HTTP API).
+ * Punto de entrada único de la API REST de Let’s Study (AWS Lambda + API Gateway HTTP API).
  * API Gateway valida el JWT de Amazon Cognito en las rutas privadas; aquí solo leemos los claims.
  */
 public class ApiHandler implements RequestHandler<APIGatewayV2HTTPEvent, APIGatewayV2HTTPResponse> {

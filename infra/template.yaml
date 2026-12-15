@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >-
-  LetsStudy - ONG digital que conecta a personas de todo el mundo con voluntarios que enseñan gratis.
+  Let's Study - ONG digital que conecta a personas de todo el mundo con voluntarios que enseñan gratis.
   API serverless en Java 21 (AWS Lambda + API Gateway HTTP API), Amazon Cognito,
   Amazon DynamoDB y Amazon S3.
 

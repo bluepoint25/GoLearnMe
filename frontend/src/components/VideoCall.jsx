@@ -4,7 +4,7 @@ import { usePrefs } from '../context/PrefsContext';
 
 /*
  * Videollamada directa entre dos navegadores (WebRTC).
- * El audio y el video viajan de persona a persona; la API de LetsStudy solo transporta la
+ * El audio y el video viajan de persona a persona; la API de Let’s Study solo transporta la
  * oferta y la respuesta (señalización), guardadas en DynamoDB con expiración automática.
  */
 

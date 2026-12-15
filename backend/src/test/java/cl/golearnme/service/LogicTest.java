@@ -26,7 +26,7 @@ class LogicTest {
     @Test
     void publicProfileHidesEmailAndOngNotes() {
         Map<String, Object> pub = UserService.toPublic(Map.of("userId", "1", "email", "a@b.cl", "name", "Ana",
-                "reviewNote", "nota interna", "reviewerId", "admin-sub", "reviewedBy", "Equipo LetsStudy"));
+                "reviewNote", "nota interna", "reviewerId", "admin-sub", "reviewedBy", "Equipo Let’s Study"));
         assertFalse(pub.containsKey("reviewerId"));
         assertFalse(pub.containsKey("reviewedBy"));
         assertFalse(pub.containsKey("email"));

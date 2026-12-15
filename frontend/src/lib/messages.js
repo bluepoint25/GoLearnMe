@@ -1,7 +1,7 @@
 /* Textos de la interfaz. Para sumar un idioma, copia el bloque "en", tradúcelo y agrégalo a UI_LANGUAGES. */
 export const MESSAGES = {
   es: {
-    'meta.title': 'LetsStudy · Voluntarios de todo el mundo que enseñan gratis',
+    'meta.title': 'Let’s Study · Voluntarios de todo el mundo que enseñan gratis',
     'brand.tagline': 'Aprender no debería costar dinero.',
 
     'a11y.smaller': 'Achicar el texto', 'a11y.bigger': 'Agrandar el texto', 'a11y.contrast': 'Alto contraste',
@@ -16,12 +16,12 @@ export const MESSAGES = {
 
     'role.VOLUNTARIO': 'Voluntario/a', 'role.RECEPTOR': 'Estudiante',
     'status.PENDIENTE': 'En revisión', 'status.APROBADO': 'Aprobado', 'status.RECHAZADO': 'No aprobado',
-    'banner.pending': 'El equipo de LetsStudy está revisando tu solicitud. Mientras tanto puedes completar tu perfil; podrás escribir a voluntarios cuando te aprobemos.',
+    'banner.pending': 'El equipo de Let’s Study está revisando tu solicitud. Mientras tanto puedes completar tu perfil; podrás escribir a voluntarios cuando te aprobemos.',
     'banner.rejected': 'Tu solicitud no fue aprobada.', 'banner.note': 'Motivo: {note}', 'banner.retry': 'Corrige tu perfil y guárdalo para enviarla de nuevo.',
     'banner.toProfile': 'Ir a mi perfil',
 
     'home.title': 'Vamos a estudiar.',
-    'home.lead': 'Alguien en el mundo quiere enseñarte, gratis. LetsStudy es una ONG digital: voluntarios de cualquier país regalan su tiempo para enseñar. Te conectamos con alguien que hable tu idioma, conversan por chat y se ven por videollamada.',
+    'home.lead': 'Alguien en el mundo quiere enseñarte, gratis. Let’s Study es una ONG digital: voluntarios de cualquier país regalan su tiempo para enseñar. Te conectamos con alguien que hable tu idioma, conversan por chat y se ven por videollamada.',
     'home.searchLabel': 'Tema que quieres aprender', 'home.searchPlaceholder': '¿Qué quieres aprender?', 'home.searchBtn': 'Buscar voluntarios',
     'home.pulse': 'Hoy hay {volunteers} voluntarios aprobados en {countries} países, que hablan {languages} idiomas. Conversaciones de ayuda iniciadas: {connections}.',
     'home.mapTitle': '¿Dónde estás?', 'home.mapHint': 'Toca tu país en el mapa o elígelo de la lista.',
@@ -58,7 +58,7 @@ export const MESSAGES = {
     'auth.iWantTo': 'Vengo a…', 'auth.learn': 'Aprender', 'auth.learnHint': 'Busco a alguien que me enseñe', 'auth.teach': 'Enseñar', 'auth.teachHint': 'Quiero ser voluntario/a',
     'auth.passwordHint': 'Mínimo 8 caracteres, con una minúscula y un número.', 'auth.signupBtn': 'Enviar solicitud', 'auth.haveAccount': '¿Ya tienes cuenta?',
     'auth.sectionYou': 'Sobre ti', 'auth.sectionNeed': 'Lo que necesitas', 'auth.sectionTeach': 'Lo que enseñas',
-    'auth.review': 'Al enviar aceptas que el equipo de LetsStudy revise tu información para aprobar la cuenta.',
+    'auth.review': 'Al enviar aceptas que el equipo de Let’s Study revise tu información para aprobar la cuenta.',
 
     'f.name': 'Nombre', 'f.country': 'País', 'f.chooseCountry': 'Elige tu país', 'f.city': 'Ciudad (opcional)',
     'f.languages': 'Idiomas que hablas', 'f.languagesHint': 'Elige todos los que hables: así te conectamos con quien te entienda.',
@@ -80,7 +80,7 @@ export const MESSAGES = {
 
     'chat.title': 'Mensajes', 'chat.empty': 'Aún no tienes conversaciones.', 'chat.find': 'Buscar un voluntario', 'chat.new': 'Conversación nueva. Escribe el primer mensaje.',
     'chat.pick': 'Elige una conversación para comenzar.', 'chat.back': 'Volver', 'chat.profile': 'Ver perfil',
-    'chat.hint': 'Preséntate, cuenta qué necesitas aprender y propón un horario. En LetsStudy todas las clases son gratis.',
+    'chat.hint': 'Preséntate, cuenta qué necesitas aprender y propón un horario. En Let’s Study todas las clases son gratis.',
     'chat.placeholder': 'Escribe un mensaje…', 'chat.message': 'Mensaje', 'chat.send': 'Enviar',
     'chat.need': 'Lo que necesita', 'chat.needLevel': 'Nivel: {level}',
 
@@ -103,13 +103,13 @@ export const MESSAGES = {
     'settings.password': 'Cambiar contraseña', 'settings.current': 'Contraseña actual', 'settings.newPassword': 'Nueva contraseña', 'settings.changeBtn': 'Cambiar contraseña',
     'settings.changed': 'Contraseña actualizada', 'settings.account': 'Cuenta',
 
-    'reviews.title': 'Deja tu comentario', 'reviews.placeholder': '¿Cómo te ha servido LetsStudy?', 'reviews.rating': 'Calificación', 'reviews.send': 'Publicar comentario',
+    'reviews.title': 'Deja tu comentario', 'reviews.placeholder': '¿Cómo te ha servido Let’s Study?', 'reviews.rating': 'Calificación', 'reviews.send': 'Publicar comentario',
     'reviews.thanks': 'Gracias por tu comentario', 'reviews.prev': 'Anterior', 'reviews.next': 'Siguiente', 'reviews.goto': 'Ir al comentario {n}',
     'reviews.helped': 'Recibió ayuda', 'reviews.empty': 'Aún no hay comentarios.',
 
     'footer.about': 'ONG digital que conecta a personas de todo el mundo con voluntarios que enseñan gratis.',
     'footer.platform': 'Plataforma', 'footer.tech': 'Tecnología', 'footer.techText': 'React y Vite, Java 21 en AWS Lambda, API Gateway, DynamoDB, Cognito, S3 y Amplify.',
-    'footer.copy': '© {year} LetsStudy, organización sin fines de lucro.', 'footer.safety': 'Seguridad: nunca compartas contraseñas ni datos bancarios. Las clases son siempre gratis.',
+    'footer.copy': '© {year} Let’s Study, organización sin fines de lucro.', 'footer.safety': 'Seguridad: nunca compartas contraseñas ni datos bancarios. Las clases son siempre gratis.',
 
     'nf.title': 'Esta página no existe', 'nf.back': 'Volver al inicio',
 
@@ -136,7 +136,7 @@ export const MESSAGES = {
   },
 
   en: {
-    'meta.title': 'LetsStudy · Volunteers worldwide who teach for free',
+    'meta.title': 'Let’s Study · Volunteers worldwide who teach for free',
     'brand.tagline': 'Learning should not cost money.',
 
     'a11y.smaller': 'Smaller text', 'a11y.bigger': 'Bigger text', 'a11y.contrast': 'High contrast',
@@ -151,12 +151,12 @@ export const MESSAGES = {
 
     'role.VOLUNTARIO': 'Volunteer', 'role.RECEPTOR': 'Learner',
     'status.PENDIENTE': 'Under review', 'status.APROBADO': 'Approved', 'status.RECHAZADO': 'Not approved',
-    'banner.pending': 'The LetsStudy team is reviewing your request. Meanwhile you can complete your profile; you can message volunteers once you are approved.',
+    'banner.pending': 'The Let’s Study team is reviewing your request. Meanwhile you can complete your profile; you can message volunteers once you are approved.',
     'banner.rejected': 'Your request was not approved.', 'banner.note': 'Reason: {note}', 'banner.retry': 'Fix your profile and save it to send it again.',
     'banner.toProfile': 'Go to my profile',
 
     'home.title': "Let's study.",
-    'home.lead': 'Someone in the world wants to teach you, for free. LetsStudy is a digital NGO: volunteers from any country give their time to teach. We match you with someone who speaks your language; you chat and meet by video call.',
+    'home.lead': 'Someone in the world wants to teach you, for free. Let’s Study is a digital NGO: volunteers from any country give their time to teach. We match you with someone who speaks your language; you chat and meet by video call.',
     'home.searchLabel': 'Topic you want to learn', 'home.searchPlaceholder': 'What do you want to learn?', 'home.searchBtn': 'Find volunteers',
     'home.pulse': 'Today there are {volunteers} approved volunteers in {countries} countries, speaking {languages} languages. Help conversations started: {connections}.',
     'home.mapTitle': 'Where are you?', 'home.mapHint': 'Tap your country on the map or pick it from the list.',
@@ -193,7 +193,7 @@ export const MESSAGES = {
     'auth.iWantTo': 'I am here to…', 'auth.learn': 'Learn', 'auth.learnHint': 'I want someone to teach me', 'auth.teach': 'Teach', 'auth.teachHint': 'I want to volunteer',
     'auth.passwordHint': 'At least 8 characters, with a lowercase letter and a number.', 'auth.signupBtn': 'Send request', 'auth.haveAccount': 'Already have an account?',
     'auth.sectionYou': 'About you', 'auth.sectionNeed': 'What you need', 'auth.sectionTeach': 'What you teach',
-    'auth.review': 'By sending you agree that the LetsStudy team reviews your information to approve the account.',
+    'auth.review': 'By sending you agree that the Let’s Study team reviews your information to approve the account.',
 
     'f.name': 'Name', 'f.country': 'Country', 'f.chooseCountry': 'Choose your country', 'f.city': 'City (optional)',
     'f.languages': 'Languages you speak', 'f.languagesHint': 'Pick all you speak so we can match you with someone who understands you.',
@@ -215,7 +215,7 @@ export const MESSAGES = {
 
     'chat.title': 'Messages', 'chat.empty': 'You have no conversations yet.', 'chat.find': 'Find a volunteer', 'chat.new': 'New conversation. Write the first message.',
     'chat.pick': 'Pick a conversation to start.', 'chat.back': 'Back', 'chat.profile': 'See profile',
-    'chat.hint': 'Introduce yourself, say what you need to learn and suggest a time. On LetsStudy every class is free.',
+    'chat.hint': 'Introduce yourself, say what you need to learn and suggest a time. On Let’s Study every class is free.',
     'chat.placeholder': 'Write a message…', 'chat.message': 'Message', 'chat.send': 'Send',
     'chat.need': 'What they need', 'chat.needLevel': 'Level: {level}',
 
@@ -238,13 +238,13 @@ export const MESSAGES = {
     'settings.password': 'Change password', 'settings.current': 'Current password', 'settings.newPassword': 'New password', 'settings.changeBtn': 'Change password',
     'settings.changed': 'Password updated', 'settings.account': 'Account',
 
-    'reviews.title': 'Leave a review', 'reviews.placeholder': 'How has LetsStudy helped you?', 'reviews.rating': 'Rating', 'reviews.send': 'Post review',
+    'reviews.title': 'Leave a review', 'reviews.placeholder': 'How has Let’s Study helped you?', 'reviews.rating': 'Rating', 'reviews.send': 'Post review',
     'reviews.thanks': 'Thanks for your review', 'reviews.prev': 'Previous', 'reviews.next': 'Next', 'reviews.goto': 'Go to review {n}',
     'reviews.helped': 'Got help', 'reviews.empty': 'No reviews yet.',
 
     'footer.about': 'A digital NGO connecting people worldwide with volunteers who teach for free.',
     'footer.platform': 'Platform', 'footer.tech': 'Technology', 'footer.techText': 'React and Vite, Java 21 on AWS Lambda, API Gateway, DynamoDB, Cognito, S3 and Amplify.',
-    'footer.copy': '© {year} LetsStudy, a non-profit organization.', 'footer.safety': 'Safety: never share passwords or bank details. Classes are always free.',
+    'footer.copy': '© {year} Let’s Study, a non-profit organization.', 'footer.safety': 'Safety: never share passwords or bank details. Classes are always free.',
 
     'nf.title': 'This page does not exist', 'nf.back': 'Back to home',
 

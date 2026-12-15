@@ -1,4 +1,4 @@
-# 🌍 LetsStudy
+# 🌍 Let’s Study
 
 > **Vamos a estudiar. Alguien en el mundo quiere enseñarte, gratis.**
 > ONG digital que conecta a personas que necesitan aprender con voluntarios de cualquier país que hablen su idioma. Conversan por chat y se ven por videollamada.
@@ -16,7 +16,7 @@ Una clase particular cuesta entre 10 y 30 dólares la hora. Para millones de est
 
 ## ✅ La solución
 
-**LetsStudy** funciona como una ONG: cualquiera puede postular, pero **un equipo revisa y aprueba cada cuenta** antes de que pueda escribir a otras personas o aparecer en la búsqueda.
+**Let’s Study** funciona como una ONG: cualquiera puede postular, pero **un equipo revisa y aprueba cada cuenta** antes de que pueda escribir a otras personas o aparecer en la búsqueda.
 
 | Quien busca ayuda (estudiante) | Quien enseña (voluntario) |
 |---|---|
@@ -124,7 +124,7 @@ flowchart LR
 ## 📁 Estructura
 
 ```
-LetsStudy/  (carpeta GoLearnMe)
+Let’s Study/  (carpeta GoLearnMe)
 ├── frontend/            React 19 + Vite + React Router
 │   └── src/
 │       ├── components/  Mapa del mundo (d3-geo), videollamada (WebRTC), barra A−/A+, aviso de estado, carrusel

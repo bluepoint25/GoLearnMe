@@ -33,7 +33,7 @@ const volunteers = [
 const reviews = [
   ['Martina G.', 'RECEPTOR', 'CL', 'Gracias a Camila entendí fracciones antes de mi prueba. Nunca pensé que alguien me ayudaría gratis.', 5],
   ['Luis P.', 'RECEPTOR', 'MX', 'Practiqué inglés para mi entrevista y quedé en el trabajo. ¡Y todo por videollamada!', 5],
-  ['Aïcha B.', 'RECEPTOR', 'SN', 'Amina m’a aidée en biologie. Merci à toute l’équipe de LetsStudy.', 5],
+  ['Aïcha B.', 'RECEPTOR', 'SN', 'Amina m’a aidée en biologie. Merci à toute l’équipe de Let’s Study.', 5],
   ['Rocío A.', 'VOLUNTARIO', 'ES', 'Ser voluntaria aquí me recordó por qué elegí enseñar. Me encanta tener alumnos de otros países.', 5],
   ['Daniel K.', 'RECEPTOR', 'KE', 'Grace helped me open my small shop online. Very easy to find someone who speaks my language.', 4],
   ['Juan Q.', 'RECEPTOR', 'PE', 'Encontré un profesor que habla quechua como mi abuela. Así sí entiendo la historia.', 5],
@@ -59,7 +59,7 @@ const users = volunteers.map(([name, country, city, languages, area, profession,
   createdAt: { S: iso(60 * 24 * (30 - i)) },
   submittedAt: { S: iso(60 * 24 * (30 - i)) },
   reviewedAt: { S: iso(60 * 24 * (29 - i)) },
-  reviewedBy: { S: 'Equipo LetsStudy' },
+  reviewedBy: { S: 'Equipo Let’s Study' },
   volunteerSince: { S: iso(60 * 24 * (29 - i)) },
 }));
 
